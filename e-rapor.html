@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>e-Rapor SD Sat Set ASN</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f3;color:#1c2a1e}main{max-width:1000px;margin:auto;padding:20px}h1{margin:0}.card{background:#fff;border:1px solid #d8e0d5;border-radius:12px;padding:16px;margin:14px 0}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd6c8;padding:6px}input,textarea,select{padding:7px;border:1px solid #b9c6b4;border-radius:8px}button{background:#1e7a3c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}.merah{color:#b00020;font-weight:700}@media print{button,.noprint{display:none}body{background:#fff}.card{border:0}}</style></head>
+<body><main>
+<h1>e-Rapor SD Sat Set ASN</h1><p>Kurikulum Merdeka · nilai TP + SAS · deskripsi otomatis · leger · cetak. Semua data lokal di browser.</p>
+<div class="card noprint"><h2>Pengaturan</h2>
+<label>Mapel <input id="mapel" value="Matematika"></label>
+<label>KKTP <input id="kktp" type="number" value="70" style="width:60px"></label>
+<label>Bobot TP % <input id="bobot" type="number" value="50" style="width:60px"></label>
+<p>TP, satu per baris:<br><textarea id="tp" rows="4" cols="70">Memahami bilangan cacah sampai 10.000
+Melakukan operasi hitung campuran
+Mengenal pecahan sederhana</textarea></p>
+<p>Siswa, satu per baris:<br><textarea id="siswa" rows="4" cols="40">Siswa Contoh 1
+Siswa Contoh 2</textarea></p>
+<button onclick="buat()">Buat Lembar Nilai</button></div>
+<div class="card"><h2>Lembar Nilai</h2><div id="lembar">Klik Buat Lembar Nilai.</div></div>
+<div class="card"><h2>Leger & Deskripsi</h2><div id="hasil"></div>
+<button onclick="window.print()">Cetak / Simpan PDF</button>
+<button onclick="unduh()">Unduh CSV</button></div>
+</main><script>
+let TP=[],SISWA=[];
+function buat(){TP=document.getElementById('tp').value.split('\n').filter(x=>x.trim());
+SISWA=document.getElementById('siswa').value.split('\n').filter(x=>x.trim());
+let h='<table><tr><th>Siswa</th>'+TP.map((t,i)=>'<th>TP'+(i+1)+'</th>').join('')+'<th>SAS</th><th>Akhir</th></tr>';
+SISWA.forEach((s,i)=>{h+='<tr><td>'+s+'</td>'+TP.map((t,j)=>'<td><input type="number" min="0" max="100" class="n" data-s="'+i+'" data-t="'+j+'" oninput="hitung()"></td>').join('')+'<td><input type="number" class="sas" data-s="'+i+'" oninput="hitung()"></td><td id="akhir'+i+'">-</td></tr>'});
+document.getElementById('lembar').innerHTML=h+'</table>';hitung();}
+function hitung(){const kktp=+document.getElementById('kktp').value,bobot=+document.getElementById('bobot').value;
+let rows=[];
+SISWA.forEach((s,i)=>{let vals=TP.map((t,j)=>{let el=document.querySelector('.n[data-s="'+i+'"][data-t="'+j+'"]');return el&&el.value!==''?+el.value:null});
+let sasEl=document.querySelector('.sas[data-s="'+i+'"]');let sas=sasEl&&sasEl.value!==''?+sasEl.value:null;
+let ada=vals.filter(v=>v!==null);let rata=ada.length?ada.reduce((a,b)=>a+b,0)/ada.length:null;
+let akhir=(rata!==null&&sas!==null)?Math.round(rata*bobot/100+sas*(100-bobot)/100):null;
+let cell=document.getElementById('akhir'+i);if(cell){cell.textContent=akhir??'-';cell.className=akhir!==null&&akhir<kktp?'merah':''}
+let baik=TP.filter((t,j)=>vals[j]!==null&&vals[j]>=kktp).slice(0,2);
+let kurang=TP.filter((t,j)=>vals[j]!==null&&vals[j]<kktp);
+let desk=(baik.length?'Menunjukkan penguasaan yang baik dalam '+baik.join(' dan ').toLowerCase()+'. ':'')+(kurang.length?'Perlu bantuan dalam '+kurang.join(' dan ').toLowerCase()+'.':'');
+rows.push({s,akhir,desk});});
+let urut=[...rows].sort((a,b)=>(b.akhir??-1)-(a.akhir??-1));
+document.getElementById('hasil').innerHTML='<table><tr><th>Peringkat</th><th>Siswa</th><th>Nilai Akhir</th><th>Deskripsi Capaian</th></tr>'+
+urut.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.s+'</td><td>'+(r.akhir??'-')+'</td><td>'+r.desk+'</td></tr>').join('')+'</table>';
+window._rows=rows;}
+function unduh(){let csv='Siswa,Nilai Akhir,Deskripsi\n'+(window._rows||[]).map(r=>'"'+r.s+'",'+(r.akhir??'')+',"'+r.desk.replace(/"/g,'""')+'"').join('\n');
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='leger-sd-sat-set-asn.csv';a.click();}
+buat();
+</script></body></html>
