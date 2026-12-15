@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ujian Online CBT — SD Sat Set ASN</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f3;color:#1c2a1e}
+main{max-width:1000px;margin:auto;padding:20px}h1{margin:0 0 4px}
+.card{background:#fff;border:1px solid #d8e0d5;border-radius:12px;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd6c8;padding:6px;text-align:left;vertical-align:top}
+input,textarea,select{padding:7px;border:1px solid #b9c6b4;border-radius:8px;box-sizing:border-box}
+button{background:#1e7a3c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:2px}
+button.abu{background:#5a6b5c}button.merah{background:#b00020}button.kuning{background:#b8860b}
+label{display:block;margin:6px 0}.opsi{display:block;border:1px solid #ccd6c8;border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}
+.opsi.dipilih{border-color:#1e7a3c;background:#e7f4ea}
+.navsoal{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.navsoal button{background:#e8eee6;color:#1c2a1e;min-width:42px}
+.navsoal button.aktif{outline:3px solid #1e7a3c}
+.navsoal button.terjawab{background:#1e7a3c;color:#fff}
+.navsoal button.ragu{background:#f2c94c;color:#1c2a1e}
+.benar{color:#1e7a3c;font-weight:700}.salah{color:#b00020;font-weight:700}
+#timer{font-size:1.4rem;font-weight:800}.peringatan{color:#b00020}
+@media print{button,.noprint{display:none}body{background:#fff}.card{border:0}}
+</style></head>
+<body><main>
+<h1>Ujian Online CBT — SD Sat Set ASN</h1>
+<p>Bank soal pilihan ganda, ujian ber-timer dengan soal acak, nilai otomatis, analisis butir. Semua data lokal di browser.</p>
+
+<div class="card noprint" id="panelGuru">
+<h2>1. Bank Soal (Guru)</h2>
+<label>Mata pelajaran <input id="mapel" value="Matematika"></label>
+<label>Pertanyaan <textarea id="q" rows="2" style="width:100%"></textarea></label>
+<label>Opsi A <input id="o0" style="width:70%"></label>
+<label>Opsi B <input id="o1" style="width:70%"></label>
+<label>Opsi C <input id="o2" style="width:70%"></label>
+<label>Opsi D <input id="o3" style="width:70%"></label>
+<label>Kunci jawaban
+<select id="kunci"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+<label>Pembahasan <input id="bahas" style="width:70%"></label>
+<button onclick="tambahSoal()">Tambah Soal</button>
+<h3>Impor soal dari teks</h3>
+<p>Format per soal, pisahkan antar soal dengan baris kosong:<br>
+<code>Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | A | Pembahasan</code><br>
+Huruf sebelum pembahasan adalah kunci (A/B/C/D). Pembahasan boleh kosong.</p>
+<textarea id="impor" rows="5" style="width:100%" placeholder="2 + 3 = ? | 4 | 5 | 6 | 7 | B | Dua ditambah tiga sama dengan lima"></textarea>
+<button onclick="imporSoal()">Impor Soal</button>
+<div id="daftarSoal"></div>
+<button class="abu" onclick="cetakLembar()">Cetak Lembar Soal + Kunci</button>
+</div>
+
+<div class="card noprint" id="panelMulai">
+<h2>2. Mulai Ujian (Siswa)</h2>
+<label>Nama siswa <input id="nama"></label>
+<label>Kelas <input id="kelas" value="4"></label>
+<label>Durasi (menit) <input id="durasi" type="number" value="30" style="width:70px"></label>
+<button onclick="mulai()">Mulai Ujian</button>
+</div>
+
+<div class="card noprint" id="panelUjian" hidden>
+<h2>Ujian Berlangsung</h2>
+<p><span id="identitas"></span> · Sisa waktu <span id="timer">--:--</span></p>
+<div class="navsoal" id="navSoal"></div>
+<div id="soalAktif"></div>
+<button class="abu" onclick="geser(-1)">← Sebelumnya</button>
+<button class="kuning" onclick="tandaiRagu()">Tandai Ragu</button>
+<button class="abu" onclick="geser(1)">Berikutnya →</button>
+<button class="merah" onclick="selesai(true)">Selesai &amp; Kumpulkan</button>
+</div>
+
+<div class="card" id="panelHasil" hidden>
+<h2>Hasil Ujian</h2><div id="hasil"></div>
+</div>
+
+<div class="card noprint">
+<h2>3. Riwayat &amp; Analisis Butir</h2>
+<div id="riwayat"></div>
+<button onclick="unduhCSV()">Unduh CSV Hasil</button>
+<button class="abu" onclick="hapusRiwayat()">Hapus Riwayat</button>
+<h3>Analisis butir soal</h3>
+<div id="analisis"></div>
+</div>
+
+<div class="card" id="lembarCetak" hidden></div>
+</main>
+<script>
+"use strict";
+const KUNCI_BANK="cbt-bank",KUNCI_RIWAYAT="cbt-riwayat";
+let bank=muat(KUNCI_BANK,null);
+if(!bank||!bank.length){bank=[
+ {mapel:"Matematika",q:"Hasil dari 7 × 8 adalah …",opsi:["54","56","64","48"],kunci:1,bahas:"7 × 8 = 56."},
+ {mapel:"Matematika",q:"Bilangan prima di bawah ini adalah …",opsi:["9","15","17","21"],kunci:2,bahas:"17 hanya habis dibagi 1 dan 17."},
+ {mapel:"Bahasa Indonesia",q:"Kata baku dari 'ijin' adalah …",opsi:["izin","ijin","ijinn","izinn"],kunci:0,bahas:"Bentuk baku menurut KBBI adalah izin."}
+];simpan(KUNCI_BANK,bank);}
+let riwayat=muat(KUNCI_RIWAYAT,[]);
+let ujian=null,timerId=null;
+
+function muat(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function simpan(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function acak(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const HURUF=["A","B","C","D"];
+
+function renderBank(){
+ const el=document.getElementById("daftarSoal");
+ if(!bank.length){el.innerHTML="<p>Bank soal kosong.</p>";return;}
+ el.innerHTML="<table><tr><th>No</th><th>Mapel</th><th>Pertanyaan</th><th>Kunci</th><th></th></tr>"+
+ bank.map((s,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(s.mapel)+"</td><td>"+esc(s.q)+"<br><small>"+
+  s.opsi.map((o,j)=>HURUF[j]+". "+esc(o)).join(" · ")+"</small></td><td>"+HURUF[s.kunci]+"</td>"+
+  '<td><button class="merah" onclick="hapusSoal('+i+')">Hapus</button></td></tr>').join("")+"</table>";
+}
+function tambahSoal(){
+ const q=document.getElementById("q").value.trim();
+ const opsi=[0,1,2,3].map(i=>document.getElementById("o"+i).value.trim());
+ if(!q||opsi.some(o=>!o)){alert("Pertanyaan dan keempat opsi wajib diisi.");return;}
+ bank.push({mapel:document.getElementById("mapel").value.trim()||"Umum",q,opsi,
+  kunci:+document.getElementById("kunci").value,bahas:document.getElementById("bahas").value.trim()});
+ simpan(KUNCI_BANK,bank);renderBank();renderAnalisis();
+ ["q","o0","o1","o2","o3","bahas"].forEach(id=>document.getElementById(id).value="");
+}
+function hapusSoal(i){bank.splice(i,1);simpan(KUNCI_BANK,bank);renderBank();renderAnalisis();}
+function imporSoal(){
+ const teks=document.getElementById("impor").value.trim();if(!teks)return;
+ const mapel=document.getElementById("mapel").value.trim()||"Umum";let masuk=0,gagal=0;
+ teks.split(/\n\s*\n/).forEach(blok=>{
+  blok.split("\n").forEach(baris=>{
+   if(!baris.trim())return;
+   const p=baris.split("|").map(x=>x.trim());
+   const ki=HURUF.indexOf((p[5]||"").toUpperCase());
+   if(p.length<6||!p[0]||p.slice(1,5).some(o=>!o)||ki<0){gagal++;return;}
+   bank.push({mapel,q:p[0],opsi:p.slice(1,5),kunci:ki,bahas:p[6]||""});masuk++;
+  });
+ });
+ simpan(KUNCI_BANK,bank);renderBank();renderAnalisis();
+ alert("Impor selesai: "+masuk+" soal masuk"+(gagal?", "+gagal+" baris gagal (format salah)":"")+".");
+ document.getElementById("impor").value="";
+}
+
+function mulai(){
+ const nama=document.getElementById("nama").value.trim();
+ if(!nama){alert("Isi nama siswa dulu.");return;}
+ if(!bank.length){alert("Bank soal kosong.");return;}
+ const soal=acak(bank.map((s,idx)=>({idx,mapel:s.mapel,q:s.q,bahas:s.bahas,
+   opsi:acak(s.opsi.map((o,j)=>({teks:o,benar:j===s.kunci})))})));
+ ujian={nama,kelas:document.getElementById("kelas").value.trim(),soal,
+   jawab:soal.map(()=>null),ragu:soal.map(()=>false),aktif:0,
+   sisa:Math.max(1,+document.getElementById("durasi").value||30)*60,mulaiPada:Date.now()};
+ document.getElementById("panelUjian").hidden=false;
+ document.getElementById("panelHasil").hidden=true;
+ document.getElementById("identitas").textContent=nama+" · Kelas "+ujian.kelas;
+ renderUjian();
+ clearInterval(timerId);tampilTimer();
+ timerId=setInterval(()=>{ujian.sisa--;tampilTimer();if(ujian.sisa<=0)selesai(false);},1000);
+ document.getElementById("panelUjian").scrollIntoView({behavior:"smooth"});
+}
+function tampilTimer(){
+ const m=Math.floor(ujian.sisa/60),d=ujian.sisa%60;
+ const el=document.getElementById("timer");
+ el.textContent=String(m).padStart(2,"0")+":"+String(d).padStart(2,"0");
+ el.className=ujian.sisa<=60?"peringatan":"";
+}
+function renderUjian(){
+ const nav=document.getElementById("navSoal");
+ nav.innerHTML=ujian.soal.map((s,i)=>{
+  let cls=i===ujian.aktif?"aktif":"";
+  if(ujian.ragu[i])cls+=" ragu";else if(ujian.jawab[i]!==null)cls+=" terjawab";
+  return '<button class="'+cls+'" onclick="lompat('+i+')">'+(i+1)+"</button>";
+ }).join("");
+ const i=ujian.aktif,s=ujian.soal[i];
+ document.getElementById("soalAktif").innerHTML=
+  "<p><b>Soal "+(i+1)+" dari "+ujian.soal.length+"</b> · "+esc(s.mapel)+"</p><p>"+esc(s.q)+"</p>"+
+  s.opsi.map((o,j)=>'<label class="opsi'+(ujian.jawab[i]===j?" dipilih":"")+'">'+
+   '<input type="radio" name="opsi" '+(ujian.jawab[i]===j?"checked":"")+' onchange="pilih('+j+')"> '+
+   HURUF[j]+". "+esc(o.teks)+"</label>").join("");
+}
+function pilih(j){ujian.jawab[ujian.aktif]=j;renderUjian();}
+function lompat(i){ujian.aktif=i;renderUjian();}
+function geser(d){ujian.aktif=Math.min(ujian.soal.length-1,Math.max(0,ujian.aktif+d));renderUjian();}
+function tandaiRagu(){ujian.ragu[ujian.aktif]=!ujian.ragu[ujian.aktif];renderUjian();}
+
+function selesai(manual){
+ if(!ujian)return;
+ const kosong=ujian.jawab.filter(j=>j===null).length;
+ if(manual&&kosong&&!confirm("Masih ada "+kosong+" soal belum dijawab. Tetap kumpulkan?"))return;
+ clearInterval(timerId);
+ let benar=0;const perSoal=ujian.soal.map((s,i)=>{
+   const ok=ujian.jawab[i]!==null&&s.opsi[ujian.jawab[i]].benar;if(ok)benar++;
+   return {idx:s.idx,benar:ok};});
+ const nilai=Math.round(benar/ujian.soal.length*100);
+ const catatan={nama:ujian.nama,kelas:ujian.kelas,waktu:new Date().toISOString(),
+   benar,total:ujian.soal.length,nilai,perSoal};
+ riwayat.push(catatan);simpan(KUNCI_RIWAYAT,riwayat);
+ let h="<p><b>"+esc(ujian.nama)+"</b> · Kelas "+esc(ujian.kelas)+
+   " · Benar "+benar+" dari "+ujian.soal.length+" · <b>Nilai "+nilai+"</b></p><table>"+
+   "<tr><th>No</th><th>Pertanyaan</th><th>Jawabanmu</th><th>Kunci</th><th>Pembahasan</th></tr>";
+ ujian.soal.forEach((s,i)=>{
+  const kj=s.opsi.findIndex(o=>o.benar);
+  const jj=ujian.jawab[i];
+  h+="<tr><td>"+(i+1)+"</td><td>"+esc(s.q)+"</td><td class='"+
+   (jj!==null&&s.opsi[jj].benar?"benar":"salah")+"'>"+
+   (jj===null?"(kosong)":HURUF[jj]+". "+esc(s.opsi[jj].teks))+"</td><td>"+
+   HURUF[kj]+". "+esc(s.opsi[kj].teks)+"</td><td>"+esc(s.bahas||"-")+"</td></tr>";
+ });
+ document.getElementById("hasil").innerHTML=h+"</table>";
+ document.getElementById("panelHasil").hidden=false;
+ document.getElementById("panelUjian").hidden=true;
+ ujian=null;renderRiwayat();renderAnalisis();
+ document.getElementById("panelHasil").scrollIntoView({behavior:"smooth"});
+}
+
+function renderRiwayat(){
+ const el=document.getElementById("riwayat");
+ if(!riwayat.length){el.innerHTML="<p>Belum ada hasil ujian.</p>";return;}
+ el.innerHTML="<table><tr><th>Waktu</th><th>Nama</th><th>Kelas</th><th>Benar</th><th>Nilai</th></tr>"+
+ riwayat.slice().reverse().map(r=>"<tr><td>"+new Date(r.waktu).toLocaleString("id-ID")+"</td><td>"+
+  esc(r.nama)+"</td><td>"+esc(r.kelas)+"</td><td>"+r.benar+"/"+r.total+"</td><td>"+r.nilai+"</td></tr>").join("")+"</table>";
+}
+function renderAnalisis(){
+ const el=document.getElementById("analisis");
+ if(!bank.length){el.innerHTML="<p>Bank soal kosong.</p>";return;}
+ const stat=bank.map(()=>({muncul:0,benar:0}));
+ riwayat.forEach(r=>(r.perSoal||[]).forEach(p=>{
+   if(stat[p.idx]){stat[p.idx].muncul++;if(p.benar)stat[p.idx].benar++;}}));
+ el.innerHTML="<table><tr><th>No</th><th>Pertanyaan</th><th>Dikerjakan</th><th>% Benar</th><th>Kategori</th></tr>"+
+ bank.map((s,i)=>{const st=stat[i];
+  const pct=st.muncul?Math.round(st.benar/st.muncul*100):null;
+  const kat=pct===null?"-":pct>=80?"Mudah":pct>=50?"Sedang":"Sulit";
+  return "<tr><td>"+(i+1)+"</td><td>"+esc(s.q)+"</td><td>"+st.muncul+"×</td><td>"+
+   (pct===null?"-":pct+"%")+"</td><td>"+kat+"</td></tr>";}).join("")+"</table>";
+}
+function unduhCSV(){
+ if(!riwayat.length){alert("Belum ada hasil.");return;}
+ const csv="Waktu,Nama,Kelas,Benar,Total,Nilai\n"+riwayat.map(r=>
+  [r.waktu,'"'+String(r.nama).replace(/"/g,'""')+'"','"'+String(r.kelas).replace(/"/g,'""')+'"',
+   r.benar,r.total,r.nilai].join(",")).join("\n");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="hasil-ujian-cbt-sd-sat-set-asn.csv";a.click();
+ URL.revokeObjectURL(a.href);
+}
+function hapusRiwayat(){
+ if(!confirm("Hapus semua riwayat hasil ujian?"))return;
+ riwayat=[];simpan(KUNCI_RIWAYAT,riwayat);renderRiwayat();renderAnalisis();
+}
+function cetakLembar(){
+ const el=document.getElementById("lembarCetak");
+ el.innerHTML="<h2>Lembar Soal — SD Sat Set ASN</h2>"+
+  "<p>Nama: ____________________ Kelas: ______ Tanggal: ____________</p>"+
+  bank.map((s,i)=>"<p><b>"+(i+1)+".</b> ("+esc(s.mapel)+") "+esc(s.q)+"<br>"+
+   s.opsi.map((o,j)=>HURUF[j]+". "+esc(o)).join("<br>")+"</p>").join("")+
+  "<h2>Kunci Jawaban</h2><p>"+
+  bank.map((s,i)=>(i+1)+". "+HURUF[s.kunci]).join(" &nbsp; ")+"</p>"+
+  "<h2>Pembahasan</h2>"+
+  bank.map((s,i)=>"<p><b>"+(i+1)+".</b> "+esc(s.bahas||"-")+"</p>").join("");
+ el.hidden=false;window.print();el.hidden=true;
+}
+renderBank();renderRiwayat();renderAnalisis();
+</script></body></html>

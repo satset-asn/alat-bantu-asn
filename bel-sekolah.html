@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bel Sekolah Otomatis — SD Sat Set ASN</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f3;color:#1c2a1e}
+main{max-width:1000px;margin:auto;padding:20px}h1{margin:0}
+.card{background:#fff;border:1px solid #d8e0d5;border-radius:12px;padding:16px;margin:14px 0}
+.jam{font-size:4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.next{text-align:center;font-size:1.2rem}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd6c8;padding:6px}
+input,select{padding:7px;border:1px solid #b9c6b4;border-radius:8px}
+button{background:#1e7a3c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:2px}
+button.abu{background:#5a6b5c}button.merah{background:#b00020}
+.aktif{background:#e7f4e9;font-weight:700}.catatan{background:#fff8e1;border:1px solid #e6cf7a;border-radius:8px;padding:10px}
+</style></head>
+<body><main>
+<h1>Bel Sekolah Otomatis — SD Sat Set ASN</h1>
+<p class="catatan"><b>Catatan jujur:</b> bel hanya berbunyi selama halaman ini tetap terbuka di komputer/HP yang tersambung ke pengeras suara. Tutup halaman = bel berhenti. Klik tombol <b>Aktifkan Suara</b> sekali sesudah halaman dibuka, karena browser melarang suara otomatis tanpa interaksi.</p>
+
+<div class="card">
+<div class="jam" id="jam">--:--:--</div>
+<div class="next" id="next">Memuat jadwal…</div>
+<p style="text-align:center">
+<button onclick="aktifkan()">Aktifkan Suara</button>
+<button class="abu" onclick="bunyi('Tes bel')">Tes Bel</button>
+<label><input type="checkbox" id="tts"> Pengumuman suara (TTS Bahasa Indonesia)</label>
+</p>
+</div>
+
+<div class="card"><h2>Profil Jadwal</h2>
+<label>Profil aktif hari ini:
+<select id="profil" onchange="gantiProfil()">
+<option value="senkam">Senin–Kamis</option><option value="jumat">Jumat</option>
+<option value="sabtu">Sabtu</option><option value="ujian">Ujian</option>
+</select></label>
+<label><input type="checkbox" id="otomatis" checked> Pilih profil otomatis menurut hari</label>
+<div id="jadwal"></div>
+<p><input type="time" id="jamBaru" value="07:00"> <input id="labelBaru" placeholder="Label kegiatan, mis. Masuk kelas">
+<button onclick="tambah()">Tambah Bel</button></p>
+</div>
+
+<div class="card"><h2>Kalender Libur</h2>
+<p>Tanggal di daftar ini bel tidak berbunyi.</p>
+<p><input type="date" id="tglLibur"> <input id="ketLibur" placeholder="Keterangan, mis. Libur semester">
+<button onclick="tambahLibur()">Tambah Libur</button></p>
+<div id="libur"></div>
+</div>
+
+<div class="card"><h2>Cadangan</h2>
+<button class="abu" onclick="ekspor()">Ekspor JSON</button>
+<label>Impor JSON <input type="file" accept=".json" onchange="impor(this)"></label>
+<button class="merah" onclick="reset()">Reset Data</button>
+</div>
+</main>
+<script>
+const KUNCI='bel-sd-sat-set-asn';
+const BAWAAN={
+ senkam:[['07:00','Masuk kelas'],['07:35','Pergantian jam ke-2'],['08:10','Pergantian jam ke-3'],['08:45','Istirahat'],['09:00','Masuk setelah istirahat'],['09:35','Pergantian jam ke-5'],['10:10','Pergantian jam ke-6'],['10:45','Pulang']],
+ jumat:[['07:00','Masuk kelas'],['07:35','Pergantian jam ke-2'],['08:10','Istirahat'],['08:30','Masuk setelah istirahat'],['09:05','Pergantian jam ke-4'],['09:40','Pulang']],
+ sabtu:[['07:00','Masuk kelas'],['07:35','Pergantian jam ke-2'],['08:10','Istirahat'],['08:25','Ekstrakurikuler'],['09:30','Pulang']],
+ ujian:[['07:30','Ujian dimulai'],['09:00','Ujian selesai, istirahat'],['09:30','Ujian sesi kedua dimulai'],['11:00','Ujian selesai, pulang']],
+ libur:[]
+};
+let data=muat(), audio=null, terakhirBunyi='';
+function muat(){try{return JSON.parse(localStorage.getItem(KUNCI))||structuredClone(BAWAAN)}catch(e){return structuredClone(BAWAAN)}}
+function simpan(){localStorage.setItem(KUNCI,JSON.stringify(data));gambar()}
+function profilHariIni(){const h=new Date().getDay();return h===5?'jumat':h===6?'sabtu':'senkam'}
+function profilAktif(){return document.getElementById('otomatis').checked?profilHariIni():document.getElementById('profil').value}
+function gantiProfil(){document.getElementById('otomatis').checked=false;gambar()}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function gambar(){
+ const p=profilAktif();document.getElementById('profil').value=p;
+ const j=[...data[p]].sort((a,b)=>a[0].localeCompare(b[0]));data[p]=j;
+ document.getElementById('jadwal').innerHTML='<table><tr><th>Jam</th><th>Kegiatan</th><th></th></tr>'+
+  j.map((b,i)=>'<tr data-jam="'+b[0]+'"><td>'+b[0]+'</td><td>'+esc(b[1])+'</td><td><button class="merah" onclick="hapus('+i+')">Hapus</button></td></tr>').join('')+'</table>';
+ document.getElementById('libur').innerHTML=data.libur.length?'<table><tr><th>Tanggal</th><th>Keterangan</th><th></th></tr>'+
+  data.libur.map((l,i)=>'<tr><td>'+l[0]+'</td><td>'+esc(l[1])+'</td><td><button class="merah" onclick="hapusLibur('+i+')">Hapus</button></td></tr>').join('')+'</table>':'Belum ada tanggal libur.';
+}
+function tambah(){const j=document.getElementById('jamBaru').value,l=document.getElementById('labelBaru').value.trim();
+ if(!j||!l)return alert('Isi jam dan label dulu.');data[profilAktif()].push([j,l]);simpan()}
+function hapus(i){data[profilAktif()].splice(i,1);simpan()}
+function tambahLibur(){const t=document.getElementById('tglLibur').value,k=document.getElementById('ketLibur').value.trim();
+ if(!t)return alert('Pilih tanggal dulu.');data.libur.push([t,k||'Libur']);simpan()}
+function hapusLibur(i){data.libur.splice(i,1);simpan()}
+function aktifkan(){audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();bunyi('Suara bel aktif')}
+function bunyi(label){
+ audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+ const t0=audio.currentTime;
+ for(let n=0;n<3;n++){const o=audio.createOscillator(),g=audio.createGain();
+  o.type='sine';o.frequency.value=880;
+  g.gain.setValueAtTime(0.0001,t0+n*0.7);
+  g.gain.exponentialRampToValueAtTime(0.5,t0+n*0.7+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+n*0.7+0.6);
+  o.connect(g).connect(audio.destination);o.start(t0+n*0.7);o.stop(t0+n*0.7+0.65);}
+ if(document.getElementById('tts').checked&&'speechSynthesis' in window){
+  setTimeout(()=>{const u=new SpeechSynthesisUtterance(label);u.lang='id-ID';speechSynthesis.speak(u)},2300);}
+}
+function tglStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function detik(jam){const[a,b]=jam.split(':').map(Number);return a*3600+b*60}
+function tick(){
+ const now=new Date();
+ document.getElementById('jam').textContent=now.toLocaleTimeString('id-ID',{hour12:false});
+ const libur=data.libur.find(l=>l[0]===tglStr(now));
+ const j=[...data[profilAktif()]].sort((a,b)=>a[0].localeCompare(b[0]));
+ const kini=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+ const berikut=j.find(b=>detik(b[0])>kini);
+ document.querySelectorAll('#jadwal tr[data-jam]').forEach(tr=>tr.classList.toggle('aktif',!!berikut&&tr.dataset.jam===berikut[0]));
+ if(libur){document.getElementById('next').textContent='Hari ini libur: '+libur[1]+' — bel tidak berbunyi.';return}
+ if(berikut){const sisa=detik(berikut[0])-kini;
+  document.getElementById('next').textContent='Bel berikutnya '+berikut[0]+' — '+berikut[1]+' (dalam '+Math.floor(sisa/60)+' mnt '+String(sisa%60).padStart(2,'0')+' dtk)';
+ }else document.getElementById('next').textContent='Semua bel hari ini sudah lewat.';
+ const jamKini=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ const kena=j.find(b=>b[0]===jamKini);
+ if(kena&&terakhirBunyi!==tglStr(now)+jamKini){terakhirBunyi=tglStr(now)+jamKini;bunyi(kena[1])}
+}
+function ekspor(){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='bel-sd-sat-set-asn.json';a.click()}
+function impor(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{data=JSON.parse(t);simpan();alert('Impor berhasil.')}catch(e){alert('Berkas JSON tidak valid.')}})}
+function reset(){if(confirm('Reset semua jadwal dan libur ke bawaan?')){data=structuredClone(BAWAAN);simpan()}}
+gambar();tick();setInterval(tick,1000);
+</script></body></html>

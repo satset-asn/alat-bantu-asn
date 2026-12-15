@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jurnal Mengajar SD Sat Set ASN</title>
+<style>
+:root{--hijau:#1e7a3c;--garis:#ccd6c8;--latar:#f4f6f3}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:var(--latar);color:#1c2a1e}
+header{background:var(--hijau);color:#fff;padding:18px}header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:1150px;margin:auto;padding:18px}.card{background:#fff;border:1px solid #d8e0d5;border-radius:12px;padding:16px;margin:0 0 16px;overflow-x:auto}
+h2{margin-top:0}label{display:inline-block;margin:4px 10px 4px 0}input,textarea,select{padding:7px;border:1px solid #b9c6b4;border-radius:8px;font:inherit}
+textarea{width:100%}table{width:100%;border-collapse:collapse;margin:10px 0}td,th{border:1px solid var(--garis);padding:6px;text-align:left;vertical-align:top}
+th{background:#eef4ec}button{background:var(--hijau);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-size:14px;margin:3px}
+button.abu{background:#5b6b5d}button.merah{background:#b00020}button.kecil{padding:5px 9px;font-size:13px}
+.kecil-teks{font-size:13px;color:#4c5a4e}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.absen-btn{padding:4px 10px;border:1px solid #b9c6b4;background:#fff;color:#1c2a1e}
+.absen-btn.pilih{background:var(--hijau);color:#fff}
+@media print{header,.noprint{display:none!important}body{background:#fff}main{padding:0}.card{border:0}}
+</style>
+</head>
+<body>
+<header><h1>Jurnal Mengajar SD Sat Set ASN</h1><p>Jurnal harian guru · absensi cepat · nilai harian · rekap bulanan · semua lokal di browser</p></header>
+<main>
+<div class="card noprint"><h2>Pengaturan</h2>
+<label>Nama Guru <input id="guru" placeholder="Nama guru"></label>
+<label>Kelas <input id="kelas" placeholder="4" style="width:70px"></label>
+<label>Semester <select id="semester"><option>1 (Ganjil)</option><option>2 (Genap)</option></select></label>
+<label>Tahun Ajaran <input id="tahun" placeholder="2026/2027" style="width:110px"></label>
+<p>Daftar siswa (satu nama per baris, untuk absensi cepat):<br><textarea id="daftarSiswa" rows="4">Siswa Contoh 1
+Siswa Contoh 2</textarea></p>
+<button onclick="simpanPengaturan()">Simpan Pengaturan</button></div>
+
+<div class="card noprint"><h2 id="judulForm">Entri Jurnal Baru</h2>
+<div class="grid">
+<label>Tanggal <input id="fTanggal" type="date"></label>
+<label>Jam Pelajaran <input id="fJam" placeholder="1-2 / 07.00-08.10"></label>
+<label>Mapel <input id="fMapel" placeholder="Matematika" list="listMapel"><datalist id="listMapel"></datalist></label>
+</div>
+<label style="display:block">Materi / Tujuan Pembelajaran<textarea id="fMateri" rows="2"></textarea></label>
+<label style="display:block">Kegiatan Pembelajaran<textarea id="fKegiatan" rows="3"></textarea></label>
+<h3>Absensi Hari Ini</h3><div id="absensi"></div>
+<h3>Nilai Harian (opsional)</h3><div id="nilaiHarian"></div>
+<label style="display:block">Refleksi / Catatan<textarea id="fRefleksi" rows="2"></textarea></label>
+<button onclick="simpanEntri()">Simpan Entri</button>
+<button class="abu" onclick="batalEdit()">Bersihkan / Batal Edit</button></div>
+
+<div class="card"><h2>Daftar Jurnal</h2>
+<div class="noprint">
+<label>Saring Mapel <select id="saringMapel" onchange="render()"><option value="">Semua</option></select></label>
+<label>Saring Bulan <input id="saringBulan" type="month" onchange="render()"></label>
+<button class="abu" onclick="document.getElementById('saringMapel').value='';document.getElementById('saringBulan').value='';render()">Reset Saringan</button>
+</div>
+<div id="daftar"></div></div>
+
+<div class="card"><h2>Rekap Bulanan</h2><div id="rekap"></div></div>
+
+<div class="card noprint"><h2>Cetak & Cadangan</h2>
+<button onclick="window.print()">Cetak / Simpan PDF</button>
+<button onclick="unduhCSV()">Unduh CSV</button>
+<button onclick="eksporJSON()">Ekspor JSON</button>
+<label>Impor JSON <input type="file" accept=".json" onchange="imporJSON(this)"></label>
+<button class="merah" onclick="if(confirm('Hapus semua data jurnal?')){localStorage.removeItem(KUNCI);muat();render();alert('Data dihapus.')}">Reset Data</button>
+<p class="kecil-teks">Data tersimpan otomatis di browser ini (localStorage). Ekspor JSON berkala sebagai cadangan.</p></div>
+</main>
+<script>
+const KUNCI='jurnal-mengajar-sd-sat-set-asn-v1';
+let data={pengaturan:{guru:'',kelas:'4',semester:'1 (Ganjil)',tahun:'2026/2027',siswa:['Siswa Contoh 1','Siswa Contoh 2']},entri:[]};
+let editId=null;
+let absenSementara={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function simpan(){localStorage.setItem(KUNCI,JSON.stringify(data));}
+function muat(){try{let d=JSON.parse(localStorage.getItem(KUNCI));if(d&&d.pengaturan&&Array.isArray(d.entri))data=d;}catch(e){}
+$('guru').value=data.pengaturan.guru;$('kelas').value=data.pengaturan.kelas;$('semester').value=data.pengaturan.semester;$('tahun').value=data.pengaturan.tahun;
+$('daftarSiswa').value=data.pengaturan.siswa.join('\n');
+if(!$('fTanggal').value)$('fTanggal').value=new Date().toISOString().slice(0,10);
+buatAbsensi();buatNilai();}
+function simpanPengaturan(){data.pengaturan={guru:$('guru').value.trim(),kelas:$('kelas').value.trim(),semester:$('semester').value,tahun:$('tahun').value.trim(),
+siswa:$('daftarSiswa').value.split('\n').map(x=>x.trim()).filter(Boolean)};simpan();buatAbsensi();buatNilai();render();alert('Pengaturan tersimpan.');}
+function buatAbsensi(){absenSementara={};data.pengaturan.siswa.forEach(n=>absenSementara[n]='H');
+$('absensi').innerHTML='<table><tr><th>Siswa</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alfa</th></tr>'+
+data.pengaturan.siswa.map(n=>'<tr><td>'+esc(n)+'</td>'+['H','S','I','A'].map(k=>'<td><button type="button" class="absen-btn'+(k==='H'?' pilih':'')+'" data-nama="'+esc(n)+'" data-k="'+k+'" onclick="pilihAbsen(this)">'+k+'</button></td>').join('')+'</tr>').join('')+'</table>';}
+function pilihAbsen(btn){absenSementara[btn.dataset.nama]=btn.dataset.k;
+document.querySelectorAll('.absen-btn[data-nama="'+CSS.escape(btn.dataset.nama)+'"]').forEach(b=>b.classList.toggle('pilih',b===btn));}
+function buatNilai(){$('nilaiHarian').innerHTML='<table><tr><th>Siswa</th><th>Nilai (0-100, kosongkan bila tidak ada)</th></tr>'+
+data.pengaturan.siswa.map(n=>'<tr><td>'+esc(n)+'</td><td><input type="number" min="0" max="100" class="nilai" data-nama="'+esc(n)+'" style="width:90px"></td></tr>').join('')+'</table>';}
+function simpanEntri(){let e={id:editId||Date.now(),tanggal:$('fTanggal').value,jam:$('fJam').value.trim(),mapel:$('fMapel').value.trim(),
+materi:$('fMateri').value.trim(),kegiatan:$('fKegiatan').value.trim(),refleksi:$('fRefleksi').value.trim(),
+absensi:{...absenSementara},nilai:{}};
+document.querySelectorAll('.nilai').forEach(el=>{if(el.value!=='')e.nilai[el.dataset.nama]=+el.value;});
+if(!e.tanggal||!e.mapel){alert('Tanggal dan mapel wajib diisi.');return;}
+if(editId){let i=data.entri.findIndex(x=>x.id===editId);if(i>=0)data.entri[i]=e;}else data.entri.push(e);
+simpan();batalEdit();render();alert('Entri jurnal tersimpan.');}
+function batalEdit(){editId=null;$('judulForm').textContent='Entri Jurnal Baru';
+['fJam','fMapel','fMateri','fKegiatan','fRefleksi'].forEach(id=>$(id).value='');buatAbsensi();buatNilai();}
+function editEntri(id){let e=data.entri.find(x=>x.id===id);if(!e)return;editId=id;$('judulForm').textContent='Edit Entri Jurnal';
+$('fTanggal').value=e.tanggal;$('fJam').value=e.jam;$('fMapel').value=e.mapel;$('fMateri').value=e.materi;$('fKegiatan').value=e.kegiatan;$('fRefleksi').value=e.refleksi;
+buatAbsensi();buatNilai();
+Object.entries(e.absensi||{}).forEach(([n,k])=>{absenSementara[n]=k;
+document.querySelectorAll('.absen-btn[data-nama="'+CSS.escape(n)+'"]').forEach(b=>b.classList.toggle('pilih',b.dataset.k===k));});
+document.querySelectorAll('.nilai').forEach(el=>{let v=(e.nilai||{})[el.dataset.nama];el.value=v??'';});
+window.scrollTo({top:0,behavior:'smooth'});}
+function hapusEntri(id){if(!confirm('Hapus entri ini?'))return;data.entri=data.entri.filter(x=>x.id!==id);simpan();render();}
+function ringkasAbsen(e){let c={H:0,S:0,I:0,A:0};Object.values(e.absensi||{}).forEach(k=>{if(c[k]!==undefined)c[k]++;});
+return 'H '+c.H+' · S '+c.S+' · I '+c.I+' · A '+c.A;}
+function rataNilai(e){let v=Object.values(e.nilai||{});return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'-';}
+function tersaring(){let m=$('saringMapel').value,b=$('saringBulan').value;
+return data.entri.filter(e=>(!m||e.mapel===m)&&(!b||e.tanggal.startsWith(b))).sort((a,b2)=>a.tanggal.localeCompare(b2.tanggal));}
+function render(){let mapels=[...new Set(data.entri.map(e=>e.mapel))].sort();
+$('listMapel').innerHTML=mapels.map(m=>'<option value="'+esc(m)+'">').join('');
+let cur=$('saringMapel').value;$('saringMapel').innerHTML='<option value="">Semua</option>'+mapels.map(m=>'<option'+(m===cur?' selected':'')+'>'+esc(m)+'</option>').join('');
+let list=tersaring();
+$('daftar').innerHTML=list.length?'<p class="kecil-teks">'+esc(data.pengaturan.guru)+' · Kelas '+esc(data.pengaturan.kelas)+' · Semester '+esc(data.pengaturan.semester)+' · '+esc(data.pengaturan.tahun)+' — '+list.length+' entri</p>'+
+'<table><tr><th>Tanggal</th><th>Jam</th><th>Mapel</th><th>Materi / TP</th><th>Kegiatan</th><th>Absensi</th><th>Rata Nilai</th><th>Refleksi</th><th class="noprint">Aksi</th></tr>'+
+list.map(e=>'<tr><td>'+esc(e.tanggal)+'</td><td>'+esc(e.jam)+'</td><td>'+esc(e.mapel)+'</td><td>'+esc(e.materi)+'</td><td>'+esc(e.kegiatan)+'</td><td>'+ringkasAbsen(e)+'</td><td>'+rataNilai(e)+'</td><td>'+esc(e.refleksi)+'</td>'+
+'<td class="noprint"><button class="kecil abu" onclick="editEntri('+e.id+')">Edit</button><button class="kecil merah" onclick="hapusEntri('+e.id+')">Hapus</button></td></tr>').join('')+'</table>'
+:'<p>Belum ada entri jurnal.</p>';
+let perBulan={};data.entri.forEach(e=>{let b=e.tanggal.slice(0,7);perBulan[b]=perBulan[b]||{jml:0,mapel:{},absen:{H:0,S:0,I:0,A:0}};
+perBulan[b].jml++;perBulan[b].mapel[e.mapel]=(perBulan[b].mapel[e.mapel]||0)+1;
+Object.values(e.absensi||{}).forEach(k=>{if(perBulan[b].absen[k]!==undefined)perBulan[b].absen[k]++;});});
+$('rekap').innerHTML=Object.keys(perBulan).length?'<table><tr><th>Bulan</th><th>Jumlah Entri</th><th>Per Mapel</th><th>Total Absensi</th></tr>'+
+Object.entries(perBulan).sort().map(([b,r])=>'<tr><td>'+b+'</td><td>'+r.jml+'</td><td>'+Object.entries(r.mapel).map(([m,n])=>esc(m)+': '+n).join(', ')+'</td><td>H '+r.absen.H+' · S '+r.absen.S+' · I '+r.absen.I+' · A '+r.absen.A+'</td></tr>').join('')+'</table>'
+:'<p>Belum ada data.</p>';}
+function unduh(nama,isi,tipe){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([isi],{type:tipe}));a.download=nama;a.click();URL.revokeObjectURL(a.href);}
+function unduhCSV(){let q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+let csv='Tanggal,Jam,Mapel,Materi/Kegiatan,Absensi,Rata Nilai,Refleksi\n'+tersaring().map(e=>[e.tanggal,e.jam,e.mapel,e.materi+' | '+e.kegiatan,ringkasAbsen(e),rataNilai(e),e.refleksi].map(q).join(',')).join('\n');
+unduh('jurnal-mengajar-sd-sat-set-asn.csv',csv,'text/csv');}
+function eksporJSON(){unduh('jurnal-mengajar-sd-sat-set-asn.json',JSON.stringify(data,null,2),'application/json');}
+function imporJSON(input){let f=input.files[0];if(!f)return;f.text().then(t=>{try{let d=JSON.parse(t);
+if(!d.pengaturan||!Array.isArray(d.entri))throw new Error('format');data=d;simpan();muat();render();alert('Impor berhasil.');}
+catch(e){alert('Berkas JSON tidak valid.');}});}
+muat();render();
+</script>
+</body>
+</html>
