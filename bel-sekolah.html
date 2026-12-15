@@ -1,122 +1,510 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bel Sekolah Otomatis — SD Sat Set ASN</title>
+<meta name="description" content="Bel sekolah otomatis: profil jadwal, kalender khusus, nada bel, pengumuman suara, jam layar penuh. Berjalan lokal di browser.">
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f3;color:#1c2a1e}
-main{max-width:1000px;margin:auto;padding:20px}h1{margin:0}
-.card{background:#fff;border:1px solid #d8e0d5;border-radius:12px;padding:16px;margin:14px 0}
-.jam{font-size:4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
-.next{text-align:center;font-size:1.2rem}
-table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd6c8;padding:6px}
-input,select{padding:7px;border:1px solid #b9c6b4;border-radius:8px}
-button{background:#1e7a3c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:2px}
-button.abu{background:#5a6b5c}button.merah{background:#b00020}
-.aktif{background:#e7f4e9;font-weight:700}.catatan{background:#fff8e1;border:1px solid #e6cf7a;border-radius:8px;padding:10px}
-</style></head>
-<body><main>
-<h1>Bel Sekolah Otomatis — SD Sat Set ASN</h1>
-<p class="catatan"><b>Catatan jujur:</b> bel hanya berbunyi selama halaman ini tetap terbuka di komputer/HP yang tersambung ke pengeras suara. Tutup halaman = bel berhenti. Klik tombol <b>Aktifkan Suara</b> sekali sesudah halaman dibuka, karena browser melarang suara otomatis tanpa interaksi.</p>
+:root{
+  --bg:#eef4ef; --surface:#ffffff; --surface2:#f4f9f4; --ink:#17301f; --muted:#5b6f60;
+  --line:#d7e3d9; --primary:#177245; --primary-dark:#0f5a34; --primary-soft:#e2f1e6;
+  --accent:#e9a13b; --accent-soft:#fdf0da; --danger:#b3382e; --danger-soft:#fbe9e7;
+  --header-bg:#14532d; --header-ink:#f2f8f2; --header-muted:#c4ddc9;
+  --shadow:0 1px 2px rgba(20,60,35,.06),0 8px 24px -12px rgba(20,60,35,.18);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1611; --surface:#172219; --surface2:#1c2a1f; --ink:#e9f3ea; --muted:#a9bfac;
+    --line:#2b3d2f; --primary:#35a566; --primary-dark:#2b8a54; --primary-soft:#1e3527;
+    --accent:#f0b45a; --accent-soft:#3a2d17; --danger:#f08a80; --danger-soft:#3d201d;
+    --header-bg:#123d24; --header-ink:#eef7ee; --header-muted:#b7d3bc;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+h1,h2,h3{font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;line-height:1.15;margin:0}
+a{color:var(--primary)}
+.hero{background:linear-gradient(135deg,var(--header-bg),var(--primary-dark));color:var(--header-ink);
+  padding:34px 20px 30px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent) 0,transparent 65%);opacity:.35}
+.hero .wrap{max-width:1080px;margin:auto;position:relative;z-index:1}
+.hero a.back{color:var(--header-muted);text-decoration:none;font-weight:700;font-size:.9rem}
+.hero h1{font-size:clamp(1.8rem,4.5vw,2.7rem);margin:10px 0 6px}
+.hero h1 .hl{color:var(--accent)}
+.hero p{color:var(--header-muted);margin:0;max-width:640px}
+main{max-width:1080px;margin:auto;padding:20px 16px 60px;display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px}
+.card h2{font-size:1.25rem;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.clock{text-align:center;padding:8px 0 2px}
+.clock .time{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+  font-size:clamp(3.2rem,10vw,5.6rem);letter-spacing:.02em;color:var(--primary-dark);line-height:1}
+@media(prefers-color-scheme:dark){.clock .time{color:var(--primary)}}
+.clock .date{color:var(--muted);font-weight:600;margin-top:6px}
+.next{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;
+  padding:12px 16px;text-align:center;font-weight:700;margin-top:14px}
+.next b{color:var(--primary-dark)}
+@media(prefers-color-scheme:dark){.next b{color:var(--accent)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);padding:9px 16px;cursor:pointer}
+button:hover{border-color:var(--primary)}
+button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+button.accent{background:var(--accent);border-color:var(--accent);color:#3a2703}
+button.danger{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface2);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline-offset:1px}
+label{font-size:.88rem;font-weight:700;color:var(--muted);display:grid;gap:4px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+tr.done td{color:var(--muted)}
+tr.now td{background:var(--primary-soft);font-weight:800}
+tr.nextrow td{background:var(--accent-soft)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:800;
+  background:var(--primary-soft);color:var(--primary-dark)}
+@media(prefers-color-scheme:dark){.pill{color:var(--primary)}}
+.pill.warn{background:var(--accent-soft);color:#8a5a12}
+@media(prefers-color-scheme:dark){.pill.warn{color:var(--accent)}}
+.pill.off{background:var(--danger-soft);color:var(--danger)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
+.log{max-height:240px;overflow:auto;font-size:.92rem}
+.log div{padding:7px 0;border-bottom:1px solid var(--line)}
+.log .t{color:var(--muted);font-variant-numeric:tabular-nums}
+.note{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 16px;font-weight:600}
+.small{font-size:.88rem;color:var(--muted)}
+#fs{position:fixed;inset:0;background:var(--header-bg);color:var(--header-ink);z-index:50;
+  display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#fs.on{display:flex}
+#fs .time{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(4rem,18vw,13rem);line-height:1}
+#fs .date{color:var(--header-muted);font-size:clamp(1rem,3vw,1.6rem);font-weight:700}
+#fs .nextfs{margin-top:22px;font-size:clamp(1.1rem,3.4vw,2rem);font-weight:800;color:var(--accent)}
+#fs button{margin-top:34px;background:transparent;color:var(--header-ink);border-color:var(--header-muted)}
+footer{max-width:1080px;margin:auto;padding:0 16px 40px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <a class="back" href="index.html">&larr; Alat Bantu Guru SD</a>
+  <h1>Bel Sekolah <span class="hl">Otomatis</span></h1>
+  <p>Jadwal bel per profil, kalender hari khusus, nada bel dan pengumuman suara untuk SD Sat Set ASN. Semua tersimpan lokal di browser perangkat ini.</p>
+</div></header>
 
-<div class="card">
-<div class="jam" id="jam">--:--:--</div>
-<div class="next" id="next">Memuat jadwal…</div>
-<p style="text-align:center">
-<button onclick="aktifkan()">Aktifkan Suara</button>
-<button class="abu" onclick="bunyi('Tes bel')">Tes Bel</button>
-<label><input type="checkbox" id="tts"> Pengumuman suara (TTS Bahasa Indonesia)</label>
-</p>
-</div>
+<main>
+  <div class="note">Penting: halaman ini harus tetap terbuka di perangkat yang tersambung ke speaker, dan suara harus diaktifkan sekali dengan tombol <b>Aktifkan Suara</b> di bawah. Bel tidak berbunyi bila halaman ditutup.</div>
 
-<div class="card"><h2>Profil Jadwal</h2>
-<label>Profil aktif hari ini:
-<select id="profil" onchange="gantiProfil()">
-<option value="senkam">Senin–Kamis</option><option value="jumat">Jumat</option>
-<option value="sabtu">Sabtu</option><option value="ujian">Ujian</option>
-</select></label>
-<label><input type="checkbox" id="otomatis" checked> Pilih profil otomatis menurut hari</label>
-<div id="jadwal"></div>
-<p><input type="time" id="jamBaru" value="07:00"> <input id="labelBaru" placeholder="Label kegiatan, mis. Masuk kelas">
-<button onclick="tambah()">Tambah Bel</button></p>
-</div>
+  <section class="card">
+    <div class="clock">
+      <div class="time" id="clock">--:--:--</div>
+      <div class="date" id="dateLine">—</div>
+    </div>
+    <div class="next" id="nextLine">Memuat jadwal…</div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="primary" id="btnSound">Aktifkan Suara</button>
+      <button id="btnTest">Tes Bel</button>
+      <button class="accent" id="btnFs">Jam Layar Penuh</button>
+      <span class="pill off" id="soundPill">Suara belum aktif</span>
+      <span class="pill" id="leaderPill">Tab utama</span>
+    </div>
+  </section>
 
-<div class="card"><h2>Kalender Libur</h2>
-<p>Tanggal di daftar ini bel tidak berbunyi.</p>
-<p><input type="date" id="tglLibur"> <input id="ketLibur" placeholder="Keterangan, mis. Libur semester">
-<button onclick="tambahLibur()">Tambah Libur</button></p>
-<div id="libur"></div>
-</div>
+  <div class="grid2">
+    <section class="card">
+      <h2>Jadwal Hari Ini</h2>
+      <p class="sub" id="todaySub">—</p>
+      <table><thead><tr><th>Jam</th><th>Kegiatan</th><th>Status</th></tr></thead>
+      <tbody id="todayBody"></tbody></table>
+      <h3 style="margin:18px 0 6px">Geser bel sesi hari ini</h3>
+      <p class="small">Untuk hari yang molor atau dimajukan. Hanya berlaku sesi ini, jadwal tersimpan tidak berubah.</p>
+      <div class="row">
+        <button data-shift="-15">−15 mnt</button><button data-shift="-5">−5</button>
+        <b id="shiftVal">0 menit</b>
+        <button data-shift="5">+5</button><button data-shift="15">+15 mnt</button>
+        <button id="shiftReset">Nolkan</button>
+      </div>
+    </section>
 
-<div class="card"><h2>Cadangan</h2>
-<button class="abu" onclick="ekspor()">Ekspor JSON</button>
-<label>Impor JSON <input type="file" accept=".json" onchange="impor(this)"></label>
-<button class="merah" onclick="reset()">Reset Data</button>
-</div>
+    <section class="card">
+      <h2>Pengumuman Suara</h2>
+      <p class="sub">Bunyikan bel lalu bacakan pengumuman dengan suara bahasa Indonesia.</p>
+      <div class="row" id="tplRow"></div>
+      <label style="margin-top:12px">Teks pengumuman
+        <textarea id="annText" rows="3" placeholder="Contoh: Perhatian, upacara bendera dimulai lima menit lagi."></textarea></label>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="btnAnnounce">Bunyikan + Bacakan</button>
+        <button id="btnSpeakOnly">Bacakan Saja</button>
+        <button id="btnSaveTpl">Simpan sebagai Templat</button>
+      </div>
+      <h3 style="margin:18px 0 6px">Suara bel</h3>
+      <div class="row">
+        <label>Nada bawaan
+          <select id="toneSel">
+            <option value="klasik">Klasik (3 dentang)</option>
+            <option value="elektronik">Elektronik</option>
+            <option value="lonceng">Lonceng</option>
+            <option value="marimba">Marimba</option>
+            <option value="siren">Sirene Lembut</option>
+            <option value="gong">Gong</option>
+            <option value="mp3">MP3 kustom</option>
+          </select></label>
+        <button id="btnToneTest">Dengar Nada</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>Unggah MP3 kustom
+          <input type="file" id="mp3File" accept="audio/*"></label>
+        <span class="small" id="mp3Info">Belum ada MP3 tersimpan.</span>
+      </div>
+      <label class="row" style="margin-top:12px"><input type="checkbox" id="ttsAfter" checked>
+        Bacakan nama kegiatan sesudah bel berbunyi</label>
+    </section>
+  </div>
+
+  <section class="card" id="editorCard">
+    <h2>Profil Jadwal</h2>
+    <p class="sub">Profil terpilih otomatis menurut hari. Tanggal khusus di kalender mengalahkan pilihan hari.</p>
+    <div class="tabs" id="profileTabs"></div>
+    <div class="row">
+      <label>Nama profil <input id="profName"></label>
+      <label>Hari berlaku
+        <select id="profDays">
+          <option value="">Manual / tanggal khusus saja</option>
+          <option value="1,2,3,4">Senin–Kamis</option>
+          <option value="5">Jumat</option>
+          <option value="6">Sabtu</option>
+          <option value="1,2,3,4,5,6">Senin–Sabtu</option>
+        </select></label>
+      <button id="btnDup">Duplikasi Profil</button>
+      <button class="danger" id="btnDelProf">Hapus Profil</button>
+    </div>
+    <table style="margin-top:14px"><thead><tr><th>Jam</th><th>Kegiatan</th><th></th></tr></thead>
+    <tbody id="bellBody"></tbody></table>
+    <div class="row" style="margin-top:12px">
+      <input type="time" id="newTime" value="07:00">
+      <input id="newLabel" placeholder="Nama kegiatan" style="flex:1;min-width:180px">
+      <button class="primary" id="btnAddBell">Tambah Bel</button>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Kalender Tanggal Khusus</h2>
+      <p class="sub">Tandai libur, atau paksa profil tertentu pada tanggal tertentu, misalnya pekan ujian dan Ramadhan.</p>
+      <div class="row">
+        <input type="date" id="spDate">
+        <select id="spType"><option value="libur">Libur (bel mati)</option><option value="profil">Pakai profil…</option></select>
+        <select id="spProfile"></select>
+        <button class="primary" id="btnAddSpecial">Tambah</button>
+      </div>
+      <div id="specialList" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card">
+      <h2>Riwayat Bel</h2>
+      <p class="sub">Catatan bel dan pengumuman terakhir di perangkat ini.</p>
+      <div class="log" id="logBox"></div>
+      <button id="btnClearLog" style="margin-top:10px">Bersihkan Riwayat</button>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Operator &amp; Cadangan</h2>
+    <p class="sub">Kunci jadwal agar tidak diubah sembarangan saat bel berjalan. Ekspor JSON untuk pindah perangkat.</p>
+    <div class="row">
+      <button id="btnLock">Kunci Jadwal</button>
+      <span class="pill" id="lockPill">Jadwal terbuka</span>
+      <button id="btnExport">Ekspor JSON</button>
+      <label class="btn" style="display:inline-block">Impor JSON
+        <input type="file" id="importFile" accept="application/json" hidden></label>
+      <button class="danger" id="btnReset">Reset Semua</button>
+    </div>
+  </section>
 </main>
+<footer>Bel Sekolah Otomatis — SD Sat Set ASN · bagian dari <a href="index.html">Alat Bantu Guru SD</a>. Data hanya di browser ini, tidak dikirim ke mana pun.</footer>
+
+<div id="fs">
+  <div class="time" id="fsClock">--:--</div>
+  <div class="date" id="fsDate">—</div>
+  <div class="nextfs" id="fsNext">—</div>
+  <button id="btnFsClose">Tutup Layar Penuh</button>
+</div>
+
 <script>
-const KUNCI='bel-sd-sat-set-asn';
-const BAWAAN={
- senkam:[['07:00','Masuk kelas'],['07:35','Pergantian jam ke-2'],['08:10','Pergantian jam ke-3'],['08:45','Istirahat'],['09:00','Masuk setelah istirahat'],['09:35','Pergantian jam ke-5'],['10:10','Pergantian jam ke-6'],['10:45','Pulang']],
- jumat:[['07:00','Masuk kelas'],['07:35','Pergantian jam ke-2'],['08:10','Istirahat'],['08:30','Masuk setelah istirahat'],['09:05','Pergantian jam ke-4'],['09:40','Pulang']],
- sabtu:[['07:00','Masuk kelas'],['07:35','Pergantian jam ke-2'],['08:10','Istirahat'],['08:25','Ekstrakurikuler'],['09:30','Pulang']],
- ujian:[['07:30','Ujian dimulai'],['09:00','Ujian selesai, istirahat'],['09:30','Ujian sesi kedua dimulai'],['11:00','Ujian selesai, pulang']],
- libur:[]
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const KEY="belSatsetV2";
+function bells(list){return list.map(([time,label])=>({id:uid(),time,label}));}
+function defaults(){return{
+  profiles:[
+    {id:uid(),name:"Reguler",days:[1,2,3,4],bells:bells([["07:00","Masuk / apel pagi"],["07:15","Pelajaran 1"],["07:50","Pelajaran 2"],["08:25","Pelajaran 3"],["09:00","Istirahat"],["09:20","Pelajaran 4"],["09:55","Pelajaran 5"],["10:30","Pelajaran 6"],["11:05","Pelajaran 7"],["11:40","Pulang"]])},
+    {id:uid(),name:"Jumat",days:[5],bells:bells([["07:00","Senam / imtaq"],["07:40","Pelajaran 1"],["08:15","Pelajaran 2"],["08:50","Istirahat"],["09:10","Pelajaran 3"],["09:45","Pelajaran 4"],["10:20","Pelajaran 5"],["10:55","Pulang"]])},
+    {id:uid(),name:"Ujian",days:[],bells:bells([["07:30","Masuk ruang ujian"],["08:00","Sesi 1 dimulai"],["09:30","Sesi 1 selesai / istirahat"],["10:00","Sesi 2 dimulai"],["11:30","Sesi 2 selesai / pulang"]])},
+    {id:uid(),name:"Ramadhan",days:[],bells:bells([["07:30","Masuk / tadarus"],["08:00","Pelajaran 1"],["08:35","Pelajaran 2"],["09:10","Istirahat"],["09:30","Pelajaran 3"],["10:05","Pelajaran 4"],["10:40","Pulang"]])}
+  ],
+  special:{}, tone:"klasik", ttsAfter:true, locked:false, pin:"",
+  templates:["Perhatian, upacara bendera dimulai lima menit lagi.","Perhatian, seluruh siswa segera masuk kelas.","Pengumuman, kegiatan ekstrakurikuler hari ini diliburkan."],
+  log:[]
+};}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||defaults();}catch(e){S=defaults();}
+if(!S.profiles||!S.profiles.length)S=defaults();
+let editProfileId=S.profiles[0].id;
+let shiftMin=parseInt(sessionStorage.getItem("belShift")||"0",10)||0;
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function addLog(msg){S.log.unshift({t:new Date().toISOString(),msg});S.log=S.log.slice(0,80);save();renderLog();}
+function profileById(id){return S.profiles.find(p=>p.id===id);}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayProfile(d){
+  const sp=S.special[dateKey(d)];
+  if(sp){if(sp.type==="libur")return{libur:true};const p=profileById(sp.profileId);if(p)return{profile:p,via:"tanggal khusus"};}
+  const p=S.profiles.find(x=>x.days.includes(d.getDay()));
+  return p?{profile:p,via:"hari"}:{libur:true,via:"tidak ada profil hari ini"};
+}
+function shifted(time){const[a,b]=time.split(":").map(Number);let m=a*60+b+shiftMin;m=((m%1440)+1440)%1440;
+  return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
+function sortedBells(p){return[...p.bells].sort((x,y)=>shifted(x.time).localeCompare(shifted(y.time)));}
+
+let actx=null;
+function ensureAudio(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==="suspended")actx.resume();return actx;}
+function tone(freq,start,dur,type,vol){
+  const c=ensureAudio(),o=c.createOscillator(),g=c.createGain();
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,c.currentTime+start);
+  g.gain.exponentialRampToValueAtTime(vol||0.5,c.currentTime+start+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+start+dur);
+  o.connect(g).connect(c.destination);o.start(c.currentTime+start);o.stop(c.currentTime+start+dur+0.05);
+}
+const TONES={
+  klasik(){[0,0.55,1.1].forEach(t=>{tone(880,t,0.5,"sine",0.55);tone(1320,t,0.35,"sine",0.2);});},
+  elektronik(){[0,0.28,0.56,0.84].forEach(t=>tone(1046,t,0.22,"square",0.18));},
+  lonceng(){[0,0.9,1.8].forEach(t=>{[523,784,1046].forEach((f,i)=>tone(f,t,1.1,"sine",0.32/(i+1)));});},
+  marimba(){[659,784,988,1319].forEach((f,i)=>tone(f,i*0.22,0.5,"triangle",0.5));},
+  siren(){const c=ensureAudio(),o=c.createOscillator(),g=c.createGain();o.type="sine";
+    o.frequency.setValueAtTime(600,c.currentTime);
+    o.frequency.linearRampToValueAtTime(950,c.currentTime+0.7);
+    o.frequency.linearRampToValueAtTime(600,c.currentTime+1.4);
+    g.gain.setValueAtTime(0.3,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+1.5);
+    o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+1.55);},
+  gong(){[196,294,392].forEach((f,i)=>tone(f,0,2.4,"sine",0.5/(i+1)));}
 };
-let data=muat(), audio=null, terakhirBunyi='';
-function muat(){try{return JSON.parse(localStorage.getItem(KUNCI))||structuredClone(BAWAAN)}catch(e){return structuredClone(BAWAAN)}}
-function simpan(){localStorage.setItem(KUNCI,JSON.stringify(data));gambar()}
-function profilHariIni(){const h=new Date().getDay();return h===5?'jumat':h===6?'sabtu':'senkam'}
-function profilAktif(){return document.getElementById('otomatis').checked?profilHariIni():document.getElementById('profil').value}
-function gantiProfil(){document.getElementById('otomatis').checked=false;gambar()}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function gambar(){
- const p=profilAktif();document.getElementById('profil').value=p;
- const j=[...data[p]].sort((a,b)=>a[0].localeCompare(b[0]));data[p]=j;
- document.getElementById('jadwal').innerHTML='<table><tr><th>Jam</th><th>Kegiatan</th><th></th></tr>'+
-  j.map((b,i)=>'<tr data-jam="'+b[0]+'"><td>'+b[0]+'</td><td>'+esc(b[1])+'</td><td><button class="merah" onclick="hapus('+i+')">Hapus</button></td></tr>').join('')+'</table>';
- document.getElementById('libur').innerHTML=data.libur.length?'<table><tr><th>Tanggal</th><th>Keterangan</th><th></th></tr>'+
-  data.libur.map((l,i)=>'<tr><td>'+l[0]+'</td><td>'+esc(l[1])+'</td><td><button class="merah" onclick="hapusLibur('+i+')">Hapus</button></td></tr>').join('')+'</table>':'Belum ada tanggal libur.';
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("belSatset",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("audio");
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function mp3Save(file){const db=await idb();return new Promise((res,rej)=>{
+  const tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(file,"mp3");
+  tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
+async function mp3Load(){const db=await idb();return new Promise((res,rej)=>{
+  const rq=db.transaction("audio").objectStore("audio").get("mp3");
+  rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>rej(rq.error);});}
+async function playBell(){
+  ensureAudio();
+  if(S.tone==="mp3"){const f=await mp3Load();
+    if(f){const a=new Audio(URL.createObjectURL(f));await a.play();return;}
+    TONES.klasik();return;}
+  (TONES[S.tone]||TONES.klasik)();
 }
-function tambah(){const j=document.getElementById('jamBaru').value,l=document.getElementById('labelBaru').value.trim();
- if(!j||!l)return alert('Isi jam dan label dulu.');data[profilAktif()].push([j,l]);simpan()}
-function hapus(i){data[profilAktif()].splice(i,1);simpan()}
-function tambahLibur(){const t=document.getElementById('tglLibur').value,k=document.getElementById('ketLibur').value.trim();
- if(!t)return alert('Pilih tanggal dulu.');data.libur.push([t,k||'Libur']);simpan()}
-function hapusLibur(i){data.libur.splice(i,1);simpan()}
-function aktifkan(){audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();bunyi('Suara bel aktif')}
-function bunyi(label){
- audio=audio||new (window.AudioContext||window.webkitAudioContext)();
- const t0=audio.currentTime;
- for(let n=0;n<3;n++){const o=audio.createOscillator(),g=audio.createGain();
-  o.type='sine';o.frequency.value=880;
-  g.gain.setValueAtTime(0.0001,t0+n*0.7);
-  g.gain.exponentialRampToValueAtTime(0.5,t0+n*0.7+0.03);
-  g.gain.exponentialRampToValueAtTime(0.0001,t0+n*0.7+0.6);
-  o.connect(g).connect(audio.destination);o.start(t0+n*0.7);o.stop(t0+n*0.7+0.65);}
- if(document.getElementById('tts').checked&&'speechSynthesis' in window){
-  setTimeout(()=>{const u=new SpeechSynthesisUtterance(label);u.lang='id-ID';speechSynthesis.speak(u)},2300);}
+function speak(text){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="id-ID";u.rate=0.95;
+  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith("id"));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
 }
-function tglStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function detik(jam){const[a,b]=jam.split(':').map(Number);return a*3600+b*60}
-function tick(){
- const now=new Date();
- document.getElementById('jam').textContent=now.toLocaleTimeString('id-ID',{hour12:false});
- const libur=data.libur.find(l=>l[0]===tglStr(now));
- const j=[...data[profilAktif()]].sort((a,b)=>a[0].localeCompare(b[0]));
- const kini=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
- const berikut=j.find(b=>detik(b[0])>kini);
- document.querySelectorAll('#jadwal tr[data-jam]').forEach(tr=>tr.classList.toggle('aktif',!!berikut&&tr.dataset.jam===berikut[0]));
- if(libur){document.getElementById('next').textContent='Hari ini libur: '+libur[1]+' — bel tidak berbunyi.';return}
- if(berikut){const sisa=detik(berikut[0])-kini;
-  document.getElementById('next').textContent='Bel berikutnya '+berikut[0]+' — '+berikut[1]+' (dalam '+Math.floor(sisa/60)+' mnt '+String(sisa%60).padStart(2,'0')+' dtk)';
- }else document.getElementById('next').textContent='Semua bel hari ini sudah lewat.';
- const jamKini=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
- const kena=j.find(b=>b[0]===jamKini);
- if(kena&&terakhirBunyi!==tglStr(now)+jamKini){terakhirBunyi=tglStr(now)+jamKini;bunyi(kena[1])}
+
+const tabId=Math.random().toString(36).slice(2);
+const peers=new Map();
+let bc=null;
+try{bc=new BroadcastChannel("bel-satset");
+  bc.onmessage=e=>{if(e.data&&e.data.type==="hb")peers.set(e.data.id,Date.now());};
+  setInterval(()=>{bc.postMessage({type:"hb",id:tabId});
+    const now=Date.now();for(const[k,t]of peers)if(now-t>6000)peers.delete(k);
+    renderLeader();},2000);
+  bc.postMessage({type:"hb",id:tabId});
+}catch(e){}
+function isLeader(){for(const id of peers.keys())if(id<tabId)return false;return true;}
+function renderLeader(){$("leaderPill").textContent=isLeader()?"Tab utama (membunyikan bel)":"Tab pendamping (bel dari tab lain)";
+  $("leaderPill").className="pill"+(isLeader()?"":" warn");}
+
+const DAYS=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function fmtDate(d){return DAYS[d.getDay()]+", "+d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear();}
+function nowHM(d){return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function renderClock(){
+  const d=new Date(),hm=nowHM(d),sec=String(d.getSeconds()).padStart(2,"0");
+  $("clock").textContent=hm+":"+sec;
+  $("dateLine").textContent=fmtDate(d);
+  $("fsClock").textContent=hm;$("fsDate").textContent=fmtDate(d);
+  const tp=todayProfile(d);
+  let next=null;
+  if(tp.profile){for(const b of sortedBells(tp.profile)){if(shifted(b.time)>hm){next=b;break;}}}
+  let msg;
+  if(tp.libur)msg="Hari ini <b>libur / tanpa jadwal bel</b>.";
+  else if(next){
+    const[a,b2]=shifted(next.time).split(":").map(Number);
+    const diff=(a*60+b2)-(d.getHours()*60+d.getMinutes());
+    msg="Bel berikutnya <b>"+esc(shifted(next.time))+" — "+esc(next.label)+"</b> ("+diff+" menit lagi) · profil "+esc(tp.profile.name);
+  }else msg="Semua bel hari ini sudah berbunyi · profil <b>"+esc(tp.profile.name)+"</b>.";
+  $("nextLine").innerHTML=msg;
+  $("fsNext").textContent=$("nextLine").textContent;
+  renderToday(d,tp,hm,next);
 }
-function ekspor(){const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
- a.download='bel-sd-sat-set-asn.json';a.click()}
-function impor(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{data=JSON.parse(t);simpan();alert('Impor berhasil.')}catch(e){alert('Berkas JSON tidak valid.')}})}
-function reset(){if(confirm('Reset semua jadwal dan libur ke bawaan?')){data=structuredClone(BAWAAN);simpan()}}
-gambar();tick();setInterval(tick,1000);
-</script></body></html>
+function renderToday(d,tp,hm,next){
+  if(tp.libur){$("todaySub").textContent="Tidak ada jadwal bel hari ini.";
+    $("todayBody").innerHTML='<tr><td colspan="3" class="small">Libur atau belum ada profil untuk hari ini.</td></tr>';return;}
+  $("todaySub").textContent="Profil "+tp.profile.name+" ("+tp.via+")"+(shiftMin?" · digeser "+(shiftMin>0?"+":"")+shiftMin+" menit sesi ini":"");
+  $("todayBody").innerHTML=sortedBells(tp.profile).map(b=>{
+    const t=shifted(b.time);
+    const cls=t===hm?"now":(t<hm?"done":(next&&b.id===next.id?"nextrow":""));
+    const st=t===hm?'<span class="pill warn">Sekarang</span>':(t<hm?'<span class="pill">Sudah</span>':(next&&b.id===next.id?'<span class="pill warn">Berikutnya</span>':"Menunggu"));
+    return '<tr class="'+cls+'"><td><b>'+t+"</b>"+(shiftMin?' <span class="small">('+b.time+")</span>":"")+"</td><td>"+esc(b.label)+"</td><td>"+st+"</td></tr>";
+  }).join("")||'<tr><td colspan="3" class="small">Belum ada bel di profil ini.</td></tr>';
+}
+function renderProfiles(){
+  $("profileTabs").innerHTML=S.profiles.map(p=>
+    '<button data-prof="'+p.id+'" aria-selected="'+(p.id===editProfileId)+'">'+esc(p.name)+"</button>").join("");
+  const p=profileById(editProfileId)||S.profiles[0];editProfileId=p.id;
+  $("profName").value=p.name;
+  $("profDays").value=p.days.join(",");
+  $("bellBody").innerHTML=[...p.bells].sort((a,b)=>a.time.localeCompare(b.time)).map(b=>
+    "<tr><td><input type='time' value='"+b.time+"' data-bell-time='"+b.id+"'></td>"+
+    "<td><input value='"+esc(b.label)+"' data-bell-label='"+b.id+"' style='width:100%'></td>"+
+    "<td><button class='danger' data-bell-del='"+b.id+"'>Hapus</button></td></tr>").join("");
+  $("spProfile").innerHTML=S.profiles.map(x=>'<option value="'+x.id+'">'+esc(x.name)+"</option>").join("");
+  applyLock();
+}
+function renderSpecial(){
+  const keys=Object.keys(S.special).sort();
+  $("specialList").innerHTML=keys.length?keys.map(k=>{
+    const sp=S.special[k];
+    const what=sp.type==="libur"?"Libur":"Profil "+esc((profileById(sp.profileId)||{}).name||"?");
+    return '<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span><b>'+k+"</b> · "+what+'</span><button class="danger" data-sp-del="'+k+'">Hapus</button></div>';
+  }).join(""):'<p class="small">Belum ada tanggal khusus.</p>';
+}
+function renderTemplates(){
+  $("tplRow").innerHTML=S.templates.map((t,i)=>'<button data-tpl="'+i+'">'+esc(t.slice(0,42))+(t.length>42?"…":"")+"</button>").join("");
+}
+function renderLog(){
+  $("logBox").innerHTML=S.log.length?S.log.map(l=>{
+    const d=new Date(l.t);
+    return '<div><span class="t">'+dateKey(d)+" "+nowHM(d)+"</span> · "+esc(l.msg)+"</div>";
+  }).join(""):'<p class="small">Belum ada riwayat.</p>';
+}
+function applyLock(){
+  const locked=S.locked;
+  document.querySelectorAll("#editorCard input,#editorCard select,#editorCard button").forEach(el=>el.disabled=locked);
+  $("lockPill").textContent=locked?"Jadwal terkunci":"Jadwal terbuka";
+  $("lockPill").className="pill"+(locked?" warn":"");
+  $("btnLock").textContent=locked?"Buka Kunci Jadwal":"Kunci Jadwal";
+}
+function renderAll(){renderProfiles();renderSpecial();renderTemplates();renderLog();renderClock();
+  $("toneSel").value=S.tone;$("ttsAfter").checked=!!S.ttsAfter;
+  $("shiftVal").textContent=(shiftMin>0?"+":"")+shiftMin+" menit";}
+
+const rung=new Set();
+setInterval(()=>{
+  renderClock();
+  const d=new Date(),hm=nowHM(d);
+  if(d.getSeconds()>2)return;
+  const tp=todayProfile(d);if(!tp.profile)return;
+  for(const b of tp.profile.bells){
+    if(shifted(b.time)!==hm)continue;
+    const key=dateKey(d)+"|"+tp.profile.id+"|"+b.id+"|"+shiftMin;
+    if(rung.has(key))continue;rung.add(key);
+    if(!isLeader())continue;
+    playBell();
+    addLog("Bel "+hm+" — "+b.label+" (profil "+tp.profile.name+")");
+    if(S.ttsAfter)setTimeout(()=>speak(b.label),1800);
+  }
+},500);
+
+$("btnSound").onclick=()=>{ensureAudio();playBell();
+  $("soundPill").textContent="Suara aktif";$("soundPill").className="pill";
+  addLog("Suara diaktifkan operator.");};
+$("btnTest").onclick=()=>{playBell();addLog("Tes bel manual.");};
+$("btnToneTest").onclick=()=>{S.tone=$("toneSel").value;save();playBell();};
+$("toneSel").onchange=e=>{S.tone=e.target.value;save();};
+$("ttsAfter").onchange=e=>{S.ttsAfter=e.target.checked;save();};
+$("mp3File").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  await mp3Save(f);S.tone="mp3";save();renderAll();
+  $("mp3Info").textContent="MP3 tersimpan: "+f.name;addLog("MP3 kustom diunggah: "+f.name);};
+$("btnFs").onclick=()=>{$("fs").classList.add("on");
+  if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});};
+$("btnFsClose").onclick=()=>{$("fs").classList.remove("on");
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});};
+document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=()=>{
+  shiftMin+=parseInt(b.dataset.shift,10);
+  sessionStorage.setItem("belShift",String(shiftMin));renderAll();});
+$("shiftReset").onclick=()=>{shiftMin=0;sessionStorage.setItem("belShift","0");renderAll();};
+$("tplRow").onclick=e=>{const i=e.target.dataset&&e.target.dataset.tpl;
+  if(i!==undefined)$("annText").value=S.templates[Number(i)];};
+$("btnAnnounce").onclick=()=>{const t=$("annText").value.trim();if(!t)return;
+  playBell();setTimeout(()=>speak(t),1800);addLog("Pengumuman: "+t);};
+$("btnSpeakOnly").onclick=()=>{const t=$("annText").value.trim();if(t){speak(t);addLog("Pengumuman (tanpa bel): "+t);}};
+$("btnSaveTpl").onclick=()=>{const t=$("annText").value.trim();if(!t)return;
+  if(!S.templates.includes(t))S.templates.push(t);save();renderTemplates();};
+$("profileTabs").onclick=e=>{const id=e.target.dataset&&e.target.dataset.prof;
+  if(id){editProfileId=id;renderProfiles();}};
+$("profName").onchange=e=>{profileById(editProfileId).name=e.target.value.trim()||"Profil";save();renderAll();};
+$("profDays").onchange=e=>{profileById(editProfileId).days=e.target.value?e.target.value.split(",").map(Number):[];save();renderAll();};
+$("btnDup").onclick=()=>{const p=profileById(editProfileId);
+  const copy=JSON.parse(JSON.stringify(p));copy.id=uid();copy.name=p.name+" (salinan)";copy.days=[];
+  copy.bells.forEach(b=>b.id=uid());S.profiles.push(copy);editProfileId=copy.id;save();renderAll();};
+$("btnDelProf").onclick=()=>{if(S.profiles.length<=1){alert("Minimal satu profil harus ada.");return;}
+  if(!confirm("Hapus profil ini?"))return;
+  S.profiles=S.profiles.filter(p=>p.id!==editProfileId);editProfileId=S.profiles[0].id;save();renderAll();};
+$("bellBody").onchange=e=>{
+  const p=profileById(editProfileId);
+  if(e.target.dataset.bellTime){const b=p.bells.find(x=>x.id===e.target.dataset.bellTime);if(b)b.time=e.target.value;}
+  if(e.target.dataset.bellLabel){const b=p.bells.find(x=>x.id===e.target.dataset.bellLabel);if(b)b.label=e.target.value;}
+  save();renderAll();};
+$("bellBody").onclick=e=>{const id=e.target.dataset&&e.target.dataset.bellDel;if(!id)return;
+  const p=profileById(editProfileId);p.bells=p.bells.filter(b=>b.id!==id);save();renderAll();};
+$("btnAddBell").onclick=()=>{const t=$("newTime").value,l=$("newLabel").value.trim();
+  if(!t||!l){alert("Isi jam dan nama kegiatan dulu.");return;}
+  profileById(editProfileId).bells.push({id:uid(),time:t,label:l});
+  $("newLabel").value="";save();renderAll();};
+$("btnAddSpecial").onclick=()=>{const d=$("spDate").value;if(!d){alert("Pilih tanggal dulu.");return;}
+  S.special[d]=$("spType").value==="libur"?{type:"libur"}:{type:"profil",profileId:$("spProfile").value};
+  save();renderAll();};
+$("specialList").onclick=e=>{const k=e.target.dataset&&e.target.dataset.spDel;if(!k)return;
+  delete S.special[k];save();renderAll();};
+$("btnClearLog").onclick=()=>{S.log=[];save();renderLog();};
+$("btnLock").onclick=()=>{
+  if(!S.locked){const pin=prompt("Buat PIN kunci jadwal (boleh kosong untuk kunci tanpa PIN):","");
+    if(pin===null)return;S.pin=pin;S.locked=true;addLog("Jadwal dikunci operator.");}
+  else{if(S.pin){const pin=prompt("Masukkan PIN untuk membuka kunci:","");
+      if(pin!==S.pin){alert("PIN salah.");return;}}
+    S.locked=false;S.pin="";addLog("Kunci jadwal dibuka.");}
+  save();applyLock();};
+$("btnExport").onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="bel-sekolah-sd-sat-set-asn.json";a.click();URL.revokeObjectURL(a.href);};
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{const data=JSON.parse(t);
+    if(!data.profiles||!data.profiles.length)throw new Error("format");
+    S=data;editProfileId=S.profiles[0].id;save();renderAll();addLog("Data diimpor dari JSON.");
+  }catch(err){alert("Berkas JSON tidak valid.");}});};
+$("btnReset").onclick=()=>{if(!confirm("Reset semua jadwal ke bawaan?"))return;
+  S=defaults();editProfileId=S.profiles[0].id;shiftMin=0;save();renderAll();};
+
+mp3Load().then(f=>{if(f)$("mp3Info").textContent="MP3 kustom tersimpan di perangkat ini.";}).catch(()=>{});
+renderLeader();renderAll();save();
+</script>
+</body>
+</html>

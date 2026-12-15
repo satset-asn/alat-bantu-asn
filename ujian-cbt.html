@@ -1,255 +1,274 @@
-<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ujian Online CBT — SD Sat Set ASN</title>
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
+<title>Ujian CBT — SD Sat Set ASN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f3;color:#1c2a1e}
-main{max-width:1000px;margin:auto;padding:20px}h1{margin:0 0 4px}
-.card{background:#fff;border:1px solid #d8e0d5;border-radius:12px;padding:16px;margin:14px 0}
-table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd6c8;padding:6px;text-align:left;vertical-align:top}
-input,textarea,select{padding:7px;border:1px solid #b9c6b4;border-radius:8px;box-sizing:border-box}
-button{background:#1e7a3c;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;margin:2px}
-button.abu{background:#5a6b5c}button.merah{background:#b00020}button.kuning{background:#b8860b}
-label{display:block;margin:6px 0}.opsi{display:block;border:1px solid #ccd6c8;border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}
-.opsi.dipilih{border-color:#1e7a3c;background:#e7f4ea}
-.navsoal{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.navsoal button{background:#e8eee6;color:#1c2a1e;min-width:42px}
-.navsoal button.aktif{outline:3px solid #1e7a3c}
-.navsoal button.terjawab{background:#1e7a3c;color:#fff}
-.navsoal button.ragu{background:#f2c94c;color:#1c2a1e}
-.benar{color:#1e7a3c;font-weight:700}.salah{color:#b00020;font-weight:700}
-#timer{font-size:1.4rem;font-weight:800}.peringatan{color:#b00020}
-@media print{button,.noprint{display:none}body{background:#fff}.card{border:0}}
-</style></head>
-<body><main>
-<h1>Ujian Online CBT — SD Sat Set ASN</h1>
-<p>Bank soal pilihan ganda, ujian ber-timer dengan soal acak, nilai otomatis, analisis butir. Semua data lokal di browser.</p>
-
-<div class="card noprint" id="panelGuru">
-<h2>1. Bank Soal (Guru)</h2>
-<label>Mata pelajaran <input id="mapel" value="Matematika"></label>
-<label>Pertanyaan <textarea id="q" rows="2" style="width:100%"></textarea></label>
-<label>Opsi A <input id="o0" style="width:70%"></label>
-<label>Opsi B <input id="o1" style="width:70%"></label>
-<label>Opsi C <input id="o2" style="width:70%"></label>
-<label>Opsi D <input id="o3" style="width:70%"></label>
-<label>Kunci jawaban
-<select id="kunci"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
-<label>Pembahasan <input id="bahas" style="width:70%"></label>
-<button onclick="tambahSoal()">Tambah Soal</button>
-<h3>Impor soal dari teks</h3>
-<p>Format per soal, pisahkan antar soal dengan baris kosong:<br>
-<code>Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | A | Pembahasan</code><br>
-Huruf sebelum pembahasan adalah kunci (A/B/C/D). Pembahasan boleh kosong.</p>
-<textarea id="impor" rows="5" style="width:100%" placeholder="2 + 3 = ? | 4 | 5 | 6 | 7 | B | Dua ditambah tiga sama dengan lima"></textarea>
-<button onclick="imporSoal()">Impor Soal</button>
-<div id="daftarSoal"></div>
-<button class="abu" onclick="cetakLembar()">Cetak Lembar Soal + Kunci</button>
+:root{--bg:#eef4ef;--surface:#fff;--surface2:#f4f9f4;--ink:#17301f;--muted:#5b6f60;--line:#d7e3d9;--primary:#177245;--primary-dark:#0f5a34;--primary-soft:#e2f1e6;--accent:#e9a13b;--accent-soft:#fdf0da;--danger:#b3382e;--danger-soft:#fbe9e7;--header-bg:#14532d;--header-ink:#f2f8f2;--header-muted:#c4ddc9;--shadow:0 1px 2px rgba(20,60,35,.06),0 8px 24px -12px rgba(20,60,35,.18);--radius:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1611;--surface:#172219;--surface2:#1c2a1f;--ink:#e9f3ea;--muted:#a9bfac;--line:#2b3d2f;--primary:#35a566;--primary-dark:#2b8a54;--primary-soft:#1e3527;--accent:#f0b45a;--accent-soft:#3a2d17;--danger:#f08a80;--danger-soft:#3d201d;--header-bg:#123d24;--header-ink:#eef7ee;--header-muted:#b7d3bc;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}h1,h2,h3{font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;line-height:1.15;margin:0}
+.hero{background:var(--header-bg);color:var(--header-ink);border-radius:22px;padding:28px 26px 24px;position:relative;overflow:hidden;background-image:radial-gradient(rgba(255,255,255,.13) 1.4px,transparent 1.5px);background-size:22px 22px}
+.hero h1{font-size:clamp(1.55rem,4.5vw,2.3rem);max-width:24ch}.hero .hl{color:var(--accent)}.hero .sub{color:var(--header-muted);margin-top:10px;max-width:66ch}
+.back{display:inline-block;color:var(--header-ink);font-weight:700;margin-bottom:14px;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px}
+.warn{margin-top:16px;background:rgba(233,161,59,.16);border:1px solid rgba(233,161,59,.55);border-radius:12px;padding:12px 14px;font-size:.92rem;max-width:78ch}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 16px}
+.tab{background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:var(--radius);padding:14px 16px;min-height:64px;box-shadow:var(--shadow);text-align:left;font:inherit;cursor:pointer}
+.tab .t-title{font-weight:800;display:block}.tab .t-desc{font-size:.85rem;color:var(--muted);display:block}
+.tab[aria-selected="true"]{border-color:var(--primary);background:var(--primary-soft)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.card h2{font-size:1.2rem;margin-bottom:6px}.hint{color:var(--muted);font-size:.92rem}
+label.field{display:block;font-weight:700;font-size:.92rem;margin:12px 0 6px}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--primary-soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.tabs{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;padding:10px 18px;min-height:46px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--primary)}.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.primary:hover{background:var(--primary-dark)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#3a2703}.btn.danger{color:var(--danger);border-color:var(--danger)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{font-size:1.5rem;display:block;font-family:"Bricolage Grotesque",sans-serif}.stat span{color:var(--muted);font-size:.85rem}
+table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--primary-soft);color:var(--primary-dark)}
+.pill.no{background:var(--danger-soft);color:var(--danger)}.pill.ragu{background:var(--accent-soft);color:#8a5a12}
+.qitem{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;background:var(--surface2)}
+.qitem img,.qimg{max-width:100%;max-height:320px;border-radius:12px;margin:10px 0}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px}.check input{width:auto;min-height:auto}
+.examtop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.timer{font-family:"Bricolage Grotesque",sans-serif;font-size:1.8rem;font-weight:700;background:var(--primary-soft);border-radius:12px;padding:6px 18px}
+.timer.low{background:var(--danger-soft);color:var(--danger)}
+.navnums{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.navnums button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;cursor:pointer;font:inherit}
+.navnums button.done{background:var(--primary);border-color:var(--primary);color:#fff}
+.navnums button.flag{background:var(--accent);border-color:var(--accent);color:#3a2703}
+.navnums button.cur{outline:3px solid var(--accent);outline-offset:2px}
+.opt{display:flex;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:14px;margin-top:10px;cursor:pointer;font:inherit;align-items:flex-start}
+.opt .letter{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--primary-soft);color:var(--primary-dark);font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt.sel{border-color:var(--primary);background:var(--primary-soft)}.opt.sel .letter{background:var(--primary);color:#fff}
+.bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;margin-top:8px;font-size:.9rem}
+.bar{height:18px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:999px}
+.bigscore{font-family:"Bricolage Grotesque",sans-serif;font-size:3.2rem;font-weight:700;color:var(--primary)}
+#printArea{display:none}
+@media print{body{background:#fff}.wrap{display:none}#printArea{display:block;color:#000;font-family:Georgia,serif;padding:24px}#printArea h1{font-size:20px;text-align:center}#printArea .pq{margin:14px 0;page-break-inside:avoid}#printArea img{max-width:420px}}
+</style></head><body><div class="wrap">
+<header class="hero">
+<a class="back" href="index.html">← Alat Bantu Guru SD</a>
+<h1>Ujian CBT <span class="hl">SD Sat Set ASN</span></h1>
+<p class="sub">Studio Guru untuk menyusun bank soal berbobot, token dan daftar peserta, lalu Mode Ujian siswa dengan acak soal, timer tahan refresh, navigator nomor, dan analisis butir — semua lokal di browser.</p>
+<div class="warn"><strong>Peringatan jujur:</strong> ini aplikasi statis satu berkas. Kunci jawaban tersimpan di browser perangkat ini dan secara teknis bisa dibaca orang yang paham. Cocok untuk latihan, kuis, dan penilaian kelas biasa — <strong>bukan untuk ujian berisiko tinggi</strong> seperti ujian akhir resmi.</div>
+</header>
+<nav class="tabs" role="tablist">
+<button class="tab" id="tabStudio" aria-selected="true"><span class="t-title">🎓 Studio Guru</span><span class="t-desc">Bank soal, peserta, token, hasil, analisis</span></button>
+<button class="tab" id="tabExam" aria-selected="false"><span class="t-title">📝 Mode Ujian Siswa</span><span class="t-desc">Masuk dengan NIS + token, kerjakan ujian</span></button>
+</nav>
+<section id="panelStudio">
+<div class="card"><h2>Pengaturan ujian</h2><p class="hint">Tersimpan otomatis di browser ini (localStorage).</p>
+<div class="grid3">
+<div><label class="field">Judul ujian</label><input id="sTitle"></div>
+<div><label class="field">Mata pelajaran</label><input id="sMapel"></div>
+<div><label class="field">Kelas</label><input id="sKelas"></div>
+<div><label class="field">KKM (0–100)</label><input id="sKkm" type="number" min="0" max="100"></div>
+<div><label class="field">Durasi (menit)</label><input id="sDur" type="number" min="1"></div>
+<div><label class="field">Batas pindah tab sebelum terkunci</label><input id="sMaxV" type="number" min="1"></div>
+<div><label class="field">Token ujian (lokal)</label><input id="sToken"></div>
 </div>
-
-<div class="card noprint" id="panelMulai">
-<h2>2. Mulai Ujian (Siswa)</h2>
-<label>Nama siswa <input id="nama"></label>
-<label>Kelas <input id="kelas" value="4"></label>
-<label>Durasi (menit) <input id="durasi" type="number" value="30" style="width:70px"></label>
-<button onclick="mulai()">Mulai Ujian</button>
+<div class="row"><button class="btn" id="genToken">Buat token acak</button></div>
+<label class="check"><input type="checkbox" id="sShuffleQ"> Acak urutan soal</label>
+<label class="check"><input type="checkbox" id="sShuffleO"> Acak urutan pilihan jawaban</label>
+<label class="check"><input type="checkbox" id="sReview"> Siswa boleh melihat pembahasan setelah mengumpulkan (dikontrol guru)</label>
+<div class="stats">
+<div class="stat"><b id="stQ">0</b><span>soal di bank</span></div>
+<div class="stat"><b id="stW">0</b><span>total bobot</span></div>
+<div class="stat"><b id="stP">0</b><span>peserta terdaftar</span></div>
+<div class="stat"><b id="stR">0</b><span>hasil masuk</span></div>
+</div></div>
+<div class="card"><h2>Daftar peserta (NIS)</h2>
+<p class="hint">Satu peserta per baris: <b>NIS;Nama;Kelas</b>. Bila daftar kosong, siswa bisa masuk dengan nama bebas + token. Bila terisi, NIS harus terdaftar.</p>
+<textarea id="participants" rows="6" placeholder="1001;Ani Lestari;4A&#10;1002;Budi Santoso;4A"></textarea>
+<div class="row"><button class="btn primary" id="saveParticipants">Simpan peserta</button><span class="hint" id="pInfo"></span></div></div>
+<div class="card"><h2 id="qFormTitle">Tambah soal pilihan ganda</h2>
+<label class="field">Pertanyaan</label><textarea id="qText" rows="3"></textarea>
+<div class="grid2">
+<div><label class="field">Pilihan A</label><input id="qA"></div>
+<div><label class="field">Pilihan B</label><input id="qB"></div>
+<div><label class="field">Pilihan C</label><input id="qC"></div>
+<div><label class="field">Pilihan D</label><input id="qD"></div>
 </div>
-
-<div class="card noprint" id="panelUjian" hidden>
-<h2>Ujian Berlangsung</h2>
-<p><span id="identitas"></span> · Sisa waktu <span id="timer">--:--</span></p>
-<div class="navsoal" id="navSoal"></div>
-<div id="soalAktif"></div>
-<button class="abu" onclick="geser(-1)">← Sebelumnya</button>
-<button class="kuning" onclick="tandaiRagu()">Tandai Ragu</button>
-<button class="abu" onclick="geser(1)">Berikutnya →</button>
-<button class="merah" onclick="selesai(true)">Selesai &amp; Kumpulkan</button>
+<div class="grid3">
+<div><label class="field">Kunci jawaban</label><select id="qKey"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
+<div><label class="field">Bobot soal</label><input id="qWeight" type="number" min="0.1" step="0.5" value="1"></div>
+<div><label class="field">Gambar soal (opsional, dikompres di browser)</label><input id="qImg" type="file" accept="image/*"></div>
 </div>
-
-<div class="card" id="panelHasil" hidden>
-<h2>Hasil Ujian</h2><div id="hasil"></div>
+<img id="qImgPrev" class="qimg" alt="" hidden>
+<label class="field">Pembahasan (opsional)</label><textarea id="qExplain" rows="2"></textarea>
+<div class="row"><button class="btn primary" id="saveQ">Simpan soal</button><button class="btn" id="cancelEdit" hidden>Batal edit</button><button class="btn danger" id="removeImg" hidden>Hapus gambar</button></div>
+<label class="field">Impor soal cepat (satu soal per baris)</label>
+<p class="hint">Format: Pertanyaan | A | B | C | D | Kunci(A–D) | Bobot | Pembahasan</p>
+<textarea id="importText" rows="4" placeholder="Ibu kota Indonesia adalah… | Jakarta | Bandung | Surabaya | Medan | A | 1 | Jakarta ibu kota Indonesia."></textarea>
+<div class="row"><button class="btn" id="importQ">Impor soal</button></div>
+<div id="qList"></div></div>
+<div class="card"><h2>Paket ujian &amp; cetak</h2>
+<p class="hint">Ekspor paket JSON untuk dipindah ke perangkat lain, lalu impor di sana. Paket memuat pengaturan, bank soal, dan peserta.</p>
+<div class="row">
+<button class="btn" id="exportPkg">⬇ Ekspor paket ujian JSON</button>
+<label class="btn">⬆ Impor paket JSON<input id="importPkg" type="file" accept="application/json" hidden></label>
+<button class="btn" id="printQ">🖨 Cetak soal + kunci</button>
+<button class="btn danger" id="resetAll">Reset semua data</button>
+</div></div>
+<div class="card"><h2>Hasil ujian</h2><div id="sessionInfo"></div><div id="resultsBox"></div>
+<div class="row"><button class="btn" id="exportCsv">⬇ Hasil CSV</button><button class="btn" id="exportJson">⬇ Hasil JSON</button><button class="btn danger" id="clearResults">Hapus hasil</button></div></div>
+<div class="card"><h2>Analisis butir soal</h2><p class="hint">Persentase peserta yang menjawab benar per soal, dari seluruh hasil yang masuk.</p><div id="itemAnalysis"></div></div>
+<div class="card"><h2>Sebaran nilai</h2><div id="distChart"></div></div>
+</section>
+<section id="panelExam" hidden>
+<div class="card" id="loginCard"><h2>Masuk ujian</h2>
+<p class="hint" id="loginHint"></p>
+<div class="grid3">
+<div><label class="field">NIS</label><input id="exNis" autocomplete="off"></div>
+<div><label class="field">Nama (bila daftar peserta kosong)</label><input id="exName" autocomplete="off"></div>
+<div><label class="field">Token dari guru</label><input id="exToken" autocomplete="off" style="text-transform:uppercase"></div>
 </div>
-
-<div class="card noprint">
-<h2>3. Riwayat &amp; Analisis Butir</h2>
-<div id="riwayat"></div>
-<button onclick="unduhCSV()">Unduh CSV Hasil</button>
-<button class="abu" onclick="hapusRiwayat()">Hapus Riwayat</button>
-<h3>Analisis butir soal</h3>
-<div id="analisis"></div>
+<div class="row"><button class="btn primary" id="startExam">Mulai / Lanjutkan ujian</button></div>
+<p class="hint" style="margin-top:10px">Timer berjalan terus walau halaman di-refresh. Pindah tab/aplikasi terdeteksi dan dihitung; melewati batas dari guru, ujian terkunci di perangkat ini.</p></div>
+<div class="card" id="examCard" hidden>
+<div class="examtop"><div><h2 id="exTitle"></h2><p class="hint" id="exWho"></p></div><div class="timer" id="timer">--:--</div></div>
+<p class="hint" id="violInfo"></p>
+<div class="navnums" id="navNums"></div>
+<p class="hint" id="progressInfo"></p>
+<h3 id="qHead" style="margin-top:14px"></h3>
+<p id="qBody" style="font-size:1.08rem;margin-top:8px"></p>
+<img id="qImage" class="qimg" alt="Gambar soal" hidden>
+<div id="opts"></div>
+<div class="row">
+<button class="btn" id="prevQ">← Sebelumnya</button>
+<button class="btn accent" id="flagQ">🚩 Tandai ragu</button>
+<button class="btn" id="nextQ">Berikutnya →</button>
+<button class="btn primary" id="submitExam" style="margin-left:auto">Kumpulkan</button>
+</div></div>
+<div class="card" id="lockedCard" hidden><h2>🔒 Ujian terkunci</h2>
+<p>Batas pindah tab terlampaui. Minta guru membuka kunci dari Studio Guru di perangkat ini, atau kumpulkan jawaban apa adanya.</p>
+<div class="row"><button class="btn primary" id="submitLocked">Kumpulkan apa adanya</button></div></div>
+<div class="card" id="resultCard" hidden><h2>Hasil ujian</h2>
+<div class="bigscore" id="resScore"></div><p id="resInfo"></p><div id="resReview"></div>
+<div class="row"><button class="btn" id="backLogin">Selesai</button></div></div>
+</section>
 </div>
-
-<div class="card" id="lembarCetak" hidden></div>
-</main>
+<div id="printArea"></div>
 <script>
 "use strict";
-const KUNCI_BANK="cbt-bank",KUNCI_RIWAYAT="cbt-riwayat";
-let bank=muat(KUNCI_BANK,null);
-if(!bank||!bank.length){bank=[
- {mapel:"Matematika",q:"Hasil dari 7 × 8 adalah …",opsi:["54","56","64","48"],kunci:1,bahas:"7 × 8 = 56."},
- {mapel:"Matematika",q:"Bilangan prima di bawah ini adalah …",opsi:["9","15","17","21"],kunci:2,bahas:"17 hanya habis dibagi 1 dan 17."},
- {mapel:"Bahasa Indonesia",q:"Kata baku dari 'ijin' adalah …",opsi:["izin","ijin","ijinn","izinn"],kunci:0,bahas:"Bentuk baku menurut KBBI adalah izin."}
-];simpan(KUNCI_BANK,bank);}
-let riwayat=muat(KUNCI_RIWAYAT,[]);
-let ujian=null,timerId=null;
-
-function muat(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
-function simpan(k,v){localStorage.setItem(k,JSON.stringify(v));}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function acak(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-const HURUF=["A","B","C","D"];
-
-function renderBank(){
- const el=document.getElementById("daftarSoal");
- if(!bank.length){el.innerHTML="<p>Bank soal kosong.</p>";return;}
- el.innerHTML="<table><tr><th>No</th><th>Mapel</th><th>Pertanyaan</th><th>Kunci</th><th></th></tr>"+
- bank.map((s,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(s.mapel)+"</td><td>"+esc(s.q)+"<br><small>"+
-  s.opsi.map((o,j)=>HURUF[j]+". "+esc(o)).join(" · ")+"</small></td><td>"+HURUF[s.kunci]+"</td>"+
-  '<td><button class="merah" onclick="hapusSoal('+i+')">Hapus</button></td></tr>').join("")+"</table>";
-}
-function tambahSoal(){
- const q=document.getElementById("q").value.trim();
- const opsi=[0,1,2,3].map(i=>document.getElementById("o"+i).value.trim());
- if(!q||opsi.some(o=>!o)){alert("Pertanyaan dan keempat opsi wajib diisi.");return;}
- bank.push({mapel:document.getElementById("mapel").value.trim()||"Umum",q,opsi,
-  kunci:+document.getElementById("kunci").value,bahas:document.getElementById("bahas").value.trim()});
- simpan(KUNCI_BANK,bank);renderBank();renderAnalisis();
- ["q","o0","o1","o2","o3","bahas"].forEach(id=>document.getElementById(id).value="");
-}
-function hapusSoal(i){bank.splice(i,1);simpan(KUNCI_BANK,bank);renderBank();renderAnalisis();}
-function imporSoal(){
- const teks=document.getElementById("impor").value.trim();if(!teks)return;
- const mapel=document.getElementById("mapel").value.trim()||"Umum";let masuk=0,gagal=0;
- teks.split(/\n\s*\n/).forEach(blok=>{
-  blok.split("\n").forEach(baris=>{
-   if(!baris.trim())return;
-   const p=baris.split("|").map(x=>x.trim());
-   const ki=HURUF.indexOf((p[5]||"").toUpperCase());
-   if(p.length<6||!p[0]||p.slice(1,5).some(o=>!o)||ki<0){gagal++;return;}
-   bank.push({mapel,q:p[0],opsi:p.slice(1,5),kunci:ki,bahas:p[6]||""});masuk++;
-  });
- });
- simpan(KUNCI_BANK,bank);renderBank();renderAnalisis();
- alert("Impor selesai: "+masuk+" soal masuk"+(gagal?", "+gagal+" baris gagal (format salah)":"")+".");
- document.getElementById("impor").value="";
-}
-
-function mulai(){
- const nama=document.getElementById("nama").value.trim();
- if(!nama){alert("Isi nama siswa dulu.");return;}
- if(!bank.length){alert("Bank soal kosong.");return;}
- const soal=acak(bank.map((s,idx)=>({idx,mapel:s.mapel,q:s.q,bahas:s.bahas,
-   opsi:acak(s.opsi.map((o,j)=>({teks:o,benar:j===s.kunci})))})));
- ujian={nama,kelas:document.getElementById("kelas").value.trim(),soal,
-   jawab:soal.map(()=>null),ragu:soal.map(()=>false),aktif:0,
-   sisa:Math.max(1,+document.getElementById("durasi").value||30)*60,mulaiPada:Date.now()};
- document.getElementById("panelUjian").hidden=false;
- document.getElementById("panelHasil").hidden=true;
- document.getElementById("identitas").textContent=nama+" · Kelas "+ujian.kelas;
- renderUjian();
- clearInterval(timerId);tampilTimer();
- timerId=setInterval(()=>{ujian.sisa--;tampilTimer();if(ujian.sisa<=0)selesai(false);},1000);
- document.getElementById("panelUjian").scrollIntoView({behavior:"smooth"});
-}
-function tampilTimer(){
- const m=Math.floor(ujian.sisa/60),d=ujian.sisa%60;
- const el=document.getElementById("timer");
- el.textContent=String(m).padStart(2,"0")+":"+String(d).padStart(2,"0");
- el.className=ujian.sisa<=60?"peringatan":"";
-}
-function renderUjian(){
- const nav=document.getElementById("navSoal");
- nav.innerHTML=ujian.soal.map((s,i)=>{
-  let cls=i===ujian.aktif?"aktif":"";
-  if(ujian.ragu[i])cls+=" ragu";else if(ujian.jawab[i]!==null)cls+=" terjawab";
-  return '<button class="'+cls+'" onclick="lompat('+i+')">'+(i+1)+"</button>";
- }).join("");
- const i=ujian.aktif,s=ujian.soal[i];
- document.getElementById("soalAktif").innerHTML=
-  "<p><b>Soal "+(i+1)+" dari "+ujian.soal.length+"</b> · "+esc(s.mapel)+"</p><p>"+esc(s.q)+"</p>"+
-  s.opsi.map((o,j)=>'<label class="opsi'+(ujian.jawab[i]===j?" dipilih":"")+'">'+
-   '<input type="radio" name="opsi" '+(ujian.jawab[i]===j?"checked":"")+' onchange="pilih('+j+')"> '+
-   HURUF[j]+". "+esc(o.teks)+"</label>").join("");
-}
-function pilih(j){ujian.jawab[ujian.aktif]=j;renderUjian();}
-function lompat(i){ujian.aktif=i;renderUjian();}
-function geser(d){ujian.aktif=Math.min(ujian.soal.length-1,Math.max(0,ujian.aktif+d));renderUjian();}
-function tandaiRagu(){ujian.ragu[ujian.aktif]=!ujian.ragu[ujian.aktif];renderUjian();}
-
-function selesai(manual){
- if(!ujian)return;
- const kosong=ujian.jawab.filter(j=>j===null).length;
- if(manual&&kosong&&!confirm("Masih ada "+kosong+" soal belum dijawab. Tetap kumpulkan?"))return;
- clearInterval(timerId);
- let benar=0;const perSoal=ujian.soal.map((s,i)=>{
-   const ok=ujian.jawab[i]!==null&&s.opsi[ujian.jawab[i]].benar;if(ok)benar++;
-   return {idx:s.idx,benar:ok};});
- const nilai=Math.round(benar/ujian.soal.length*100);
- const catatan={nama:ujian.nama,kelas:ujian.kelas,waktu:new Date().toISOString(),
-   benar,total:ujian.soal.length,nilai,perSoal};
- riwayat.push(catatan);simpan(KUNCI_RIWAYAT,riwayat);
- let h="<p><b>"+esc(ujian.nama)+"</b> · Kelas "+esc(ujian.kelas)+
-   " · Benar "+benar+" dari "+ujian.soal.length+" · <b>Nilai "+nilai+"</b></p><table>"+
-   "<tr><th>No</th><th>Pertanyaan</th><th>Jawabanmu</th><th>Kunci</th><th>Pembahasan</th></tr>";
- ujian.soal.forEach((s,i)=>{
-  const kj=s.opsi.findIndex(o=>o.benar);
-  const jj=ujian.jawab[i];
-  h+="<tr><td>"+(i+1)+"</td><td>"+esc(s.q)+"</td><td class='"+
-   (jj!==null&&s.opsi[jj].benar?"benar":"salah")+"'>"+
-   (jj===null?"(kosong)":HURUF[jj]+". "+esc(s.opsi[jj].teks))+"</td><td>"+
-   HURUF[kj]+". "+esc(s.opsi[kj].teks)+"</td><td>"+esc(s.bahas||"-")+"</td></tr>";
- });
- document.getElementById("hasil").innerHTML=h+"</table>";
- document.getElementById("panelHasil").hidden=false;
- document.getElementById("panelUjian").hidden=true;
- ujian=null;renderRiwayat();renderAnalisis();
- document.getElementById("panelHasil").scrollIntoView({behavior:"smooth"});
-}
-
-function renderRiwayat(){
- const el=document.getElementById("riwayat");
- if(!riwayat.length){el.innerHTML="<p>Belum ada hasil ujian.</p>";return;}
- el.innerHTML="<table><tr><th>Waktu</th><th>Nama</th><th>Kelas</th><th>Benar</th><th>Nilai</th></tr>"+
- riwayat.slice().reverse().map(r=>"<tr><td>"+new Date(r.waktu).toLocaleString("id-ID")+"</td><td>"+
-  esc(r.nama)+"</td><td>"+esc(r.kelas)+"</td><td>"+r.benar+"/"+r.total+"</td><td>"+r.nilai+"</td></tr>").join("")+"</table>";
-}
-function renderAnalisis(){
- const el=document.getElementById("analisis");
- if(!bank.length){el.innerHTML="<p>Bank soal kosong.</p>";return;}
- const stat=bank.map(()=>({muncul:0,benar:0}));
- riwayat.forEach(r=>(r.perSoal||[]).forEach(p=>{
-   if(stat[p.idx]){stat[p.idx].muncul++;if(p.benar)stat[p.idx].benar++;}}));
- el.innerHTML="<table><tr><th>No</th><th>Pertanyaan</th><th>Dikerjakan</th><th>% Benar</th><th>Kategori</th></tr>"+
- bank.map((s,i)=>{const st=stat[i];
-  const pct=st.muncul?Math.round(st.benar/st.muncul*100):null;
-  const kat=pct===null?"-":pct>=80?"Mudah":pct>=50?"Sedang":"Sulit";
-  return "<tr><td>"+(i+1)+"</td><td>"+esc(s.q)+"</td><td>"+st.muncul+"×</td><td>"+
-   (pct===null?"-":pct+"%")+"</td><td>"+kat+"</td></tr>";}).join("")+"</table>";
-}
-function unduhCSV(){
- if(!riwayat.length){alert("Belum ada hasil.");return;}
- const csv="Waktu,Nama,Kelas,Benar,Total,Nilai\n"+riwayat.map(r=>
-  [r.waktu,'"'+String(r.nama).replace(/"/g,'""')+'"','"'+String(r.kelas).replace(/"/g,'""')+'"',
-   r.benar,r.total,r.nilai].join(",")).join("\n");
- const a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
- a.download="hasil-ujian-cbt-sd-sat-set-asn.csv";a.click();
- URL.revokeObjectURL(a.href);
-}
-function hapusRiwayat(){
- if(!confirm("Hapus semua riwayat hasil ujian?"))return;
- riwayat=[];simpan(KUNCI_RIWAYAT,riwayat);renderRiwayat();renderAnalisis();
-}
-function cetakLembar(){
- const el=document.getElementById("lembarCetak");
- el.innerHTML="<h2>Lembar Soal — SD Sat Set ASN</h2>"+
-  "<p>Nama: ____________________ Kelas: ______ Tanggal: ____________</p>"+
-  bank.map((s,i)=>"<p><b>"+(i+1)+".</b> ("+esc(s.mapel)+") "+esc(s.q)+"<br>"+
-   s.opsi.map((o,j)=>HURUF[j]+". "+esc(o)).join("<br>")+"</p>").join("")+
-  "<h2>Kunci Jawaban</h2><p>"+
-  bank.map((s,i)=>(i+1)+". "+HURUF[s.kunci]).join(" &nbsp; ")+"</p>"+
-  "<h2>Pembahasan</h2>"+
-  bank.map((s,i)=>"<p><b>"+(i+1)+".</b> "+esc(s.bahas||"-")+"</p>").join("");
- el.hidden=false;window.print();el.hidden=true;
-}
-renderBank();renderRiwayat();renderAnalisis();
+const KEY="cbt-sd-sat-set-asn-v2",$=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LET="ABCD";
+function seed(){return{settings:{title:"Ulangan Harian",mapel:"Matematika",kelas:"4",kkm:75,duration:30,token:"SATSET",maxViolations:3,shuffleQ:true,shuffleO:true,showReview:true},
+questions:[
+{id:uid(),q:"Hasil dari 24 × 5 adalah…",opts:["100","110","120","125"],key:2,weight:1,img:"",explain:"24 × 5 = 120."},
+{id:uid(),q:"Pecahan yang senilai dengan 1/2 adalah…",opts:["2/3","2/4","3/5","1/4"],key:1,weight:1,img:"",explain:"2/4 disederhanakan menjadi 1/2."},
+{id:uid(),q:"Bilangan prima di bawah ini adalah…",opts:["9","15","17","21"],key:2,weight:2,img:"",explain:"17 hanya habis dibagi 1 dan 17."}],
+participants:[],results:[],session:null}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function showMode(exam){$("panelStudio").hidden=exam;$("panelExam").hidden=!exam;$("tabStudio").setAttribute("aria-selected",String(!exam));$("tabExam").setAttribute("aria-selected",String(exam));if(exam)renderExam();else renderStudio()}
+$("tabStudio").onclick=()=>showMode(false);$("tabExam").onclick=()=>showMode(true);
+function bindSettings(){const s=S.settings;
+$("sTitle").value=s.title;$("sMapel").value=s.mapel;$("sKelas").value=s.kelas;$("sKkm").value=s.kkm;$("sDur").value=s.duration;$("sMaxV").value=s.maxViolations;$("sToken").value=s.token;
+$("sShuffleQ").checked=s.shuffleQ;$("sShuffleO").checked=s.shuffleO;$("sReview").checked=s.showReview;
+const upd=()=>{s.title=$("sTitle").value;s.mapel=$("sMapel").value;s.kelas=$("sKelas").value;s.kkm=Math.min(100,Math.max(0,+$("sKkm").value||0));s.duration=Math.max(1,+$("sDur").value||30);s.maxViolations=Math.max(1,+$("sMaxV").value||3);s.token=$("sToken").value.trim().toUpperCase();s.shuffleQ=$("sShuffleQ").checked;s.shuffleO=$("sShuffleO").checked;s.showReview=$("sReview").checked;save();renderStats()};
+["sTitle","sMapel","sKelas","sKkm","sDur","sMaxV","sToken","sShuffleQ","sShuffleO","sReview"].forEach(id=>$(id).addEventListener("input",upd))}
+$("genToken").onclick=()=>{S.settings.token=Array.from({length:6},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");$("sToken").value=S.settings.token;save()};
+function renderStats(){$("stQ").textContent=S.questions.length;$("stW").textContent=S.questions.reduce((a,q)=>a+(+q.weight||0),0);$("stP").textContent=S.participants.length;$("stR").textContent=S.results.length}
+$("saveParticipants").onclick=()=>{S.participants=$("participants").value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(";").map(x=>(x||"").trim());return{nis:p[0],name:p[1]||p[0],kelas:p[2]||S.settings.kelas}}).filter(p=>p.nis);save();renderStats();$("pInfo").textContent=S.participants.length+" peserta tersimpan."};
+let editId=null,imgData="";
+$("qImg").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const scale=Math.min(1,900/img.width),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);imgData=c.toDataURL("image/jpeg",0.72);$("qImgPrev").src=imgData;$("qImgPrev").hidden=false;$("removeImg").hidden=false;URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)});
+$("removeImg").onclick=()=>{imgData="";$("qImgPrev").hidden=true;$("removeImg").hidden=true;$("qImg").value=""};
+function clearForm(){editId=null;imgData="";["qText","qA","qB","qC","qD","qExplain"].forEach(id=>$(id).value="");$("qKey").value="0";$("qWeight").value=1;$("qImg").value="";$("qImgPrev").hidden=true;$("removeImg").hidden=true;$("cancelEdit").hidden=true;$("qFormTitle").textContent="Tambah soal pilihan ganda"}
+$("cancelEdit").onclick=clearForm;
+$("saveQ").onclick=()=>{const q=$("qText").value.trim(),opts=[$("qA").value.trim(),$("qB").value.trim(),$("qC").value.trim(),$("qD").value.trim()];
+if(!q||opts.some(o=>!o)){alert("Pertanyaan dan keempat pilihan wajib diisi.");return}
+const data={q,opts,key:+$("qKey").value,weight:Math.max(0.1,+$("qWeight").value||1),img:imgData,explain:$("qExplain").value.trim()};
+if(editId)Object.assign(S.questions.find(x=>x.id===editId),data);else S.questions.push({id:uid(),...data});
+save();clearForm();renderStudio()};
+$("importQ").onclick=()=>{let n=0;$("importText").value.split(/\n/).forEach(l=>{const p=l.split("|").map(x=>x.trim());if(p.length<6||!p[0])return;const key=LET.indexOf((p[5]||"A").toUpperCase());S.questions.push({id:uid(),q:p[0],opts:p.slice(1,5),key:key<0?0:key,weight:Math.max(0.1,parseFloat(p[6])||1),img:"",explain:p[7]||""});n++});save();$("importText").value="";renderStudio();alert(n+" soal terimpor.")};
+function renderQuestions(){$("qList").innerHTML=S.questions.length?S.questions.map((q,i)=>`<div class="qitem"><b>${i+1}. ${esc(q.q)}</b> <span class="pill">bobot ${q.weight}</span> <span class="pill">kunci ${LET[q.key]}</span>${q.img?`<br><img src="${q.img}" alt="">`:""}<div class="hint">${q.opts.map((o,j)=>LET[j]+". "+esc(o)).join(" &nbsp;·&nbsp; ")}</div><div class="row"><button class="btn" data-edit="${q.id}">Edit</button><button class="btn danger" data-del="${q.id}">Hapus</button></div></div>`).join(""):'<p class="hint" style="margin-top:12px">Belum ada soal.</p>';
+document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const q=S.questions.find(x=>x.id===b.dataset.edit);editId=q.id;imgData=q.img||"";$("qText").value=q.q;$("qA").value=q.opts[0];$("qB").value=q.opts[1];$("qC").value=q.opts[2];$("qD").value=q.opts[3];$("qKey").value=q.key;$("qWeight").value=q.weight;$("qExplain").value=q.explain||"";$("qImgPrev").hidden=!imgData;if(imgData)$("qImgPrev").src=imgData;$("removeImg").hidden=!imgData;$("cancelEdit").hidden=false;$("qFormTitle").textContent="Edit soal"});
+document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Hapus soal ini?")){S.questions=S.questions.filter(x=>x.id!==b.dataset.del);save();renderStudio()}})}
+$("exportPkg").onclick=()=>download("paket-ujian-"+S.settings.mapel.replace(/\s+/g,"-").toLowerCase()+".json",JSON.stringify({jenis:"paket-ujian-sd-sat-set-asn",settings:S.settings,questions:S.questions,participants:S.participants},null,2));
+$("importPkg").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const p=JSON.parse(t);if(!Array.isArray(p.questions))throw new Error("x");S.settings={...S.settings,...p.settings};S.questions=p.questions;S.participants=p.participants||[];S.session=null;save();bindSettings();renderStudio();alert("Paket terimpor: "+S.questions.length+" soal.")}catch(_){alert("Berkas paket tidak valid.")}})});
+$("printQ").onclick=()=>{const s=S.settings;$("printArea").innerHTML=`<h1>${esc(s.title)} — ${esc(s.mapel)} Kelas ${esc(s.kelas)}</h1><p style="text-align:center">SD Sat Set ASN · KKM ${s.kkm} · Durasi ${s.duration} menit</p>`+S.questions.map((q,i)=>`<div class="pq"><b>${i+1}. ${esc(q.q)}</b> (bobot ${q.weight})${q.img?`<br><img src="${q.img}">`:""}<br>${q.opts.map((o,j)=>LET[j]+". "+esc(o)).join("<br>")}</div>`).join("")+`<h2>Kunci jawaban</h2><p>${S.questions.map((q,i)=>(i+1)+". "+LET[q.key]).join(" &nbsp; ")}</p>`+(S.questions.some(q=>q.explain)?`<h2>Pembahasan</h2>`+S.questions.map((q,i)=>q.explain?`<p><b>${i+1}.</b> ${esc(q.explain)}</p>`:"").join(""):"");window.print()};
+$("resetAll").onclick=()=>{if(confirm("Reset SEMUA data CBT di browser ini?")){S=seed();save();bindSettings();clearForm();renderStudio()}};
+function renderResults(){const si=$("sessionInfo");
+si.innerHTML=S.session?`<p><span class="pill ragu">Sesi berjalan</span> ${esc(S.session.name)} (NIS ${esc(S.session.nis)}) · pindah tab ${S.session.violations}× ${S.session.locked?'· <b>TERKUNCI</b> <button class="btn" id="unlockBtn">Buka kunci</button>':""} <button class="btn danger" id="killSession">Batalkan sesi</button></p>`:"";
+const ub=$("unlockBtn");if(ub)ub.onclick=()=>{S.session.locked=false;S.session.violations=0;save();renderStudio()};
+const kb=$("killSession");if(kb)kb.onclick=()=>{if(confirm("Batalkan sesi ujian berjalan?")){S.session=null;save();renderStudio()}};
+$("resultsBox").innerHTML=S.results.length?`<table><tr><th>Nama</th><th>NIS</th><th>Nilai</th><th>Benar</th><th>KKM</th><th>Pindah tab</th><th>Selesai</th></tr>${[...S.results].reverse().map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.nis)}</td><td><b>${r.score}</b></td><td>${r.correct}/${r.total}</td><td><span class="pill ${r.score>=r.kkm?"":"no"}">${r.score>=r.kkm?"Tuntas":"Belum tuntas"}</span></td><td>${r.violations}×</td><td>${new Date(r.finishedAt).toLocaleString("id-ID")}</td></tr>`).join("")}</table>`:'<p class="hint">Belum ada hasil.</p>';
+$("itemAnalysis").innerHTML=S.questions.map((q,i)=>{const ans=S.results.filter(r=>r.answers&&q.id in r.answers);const benar=ans.filter(r=>r.answers[q.id]===q.key).length;const pct=ans.length?Math.round(benar/ans.length*100):0;
+return`<div class="bar-row"><span>Soal ${i+1}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${ans.length?pct+"%":"—"}</span></div><p class="hint" style="margin:2px 0 6px 120px">${esc(q.q.slice(0,90))} · ${benar}/${ans.length} benar · ${!ans.length?"belum ada data":pct>=80?"Mudah":pct>=50?"Sedang":"Sulit — periksa kembali soalnya"}</p>`}).join("")||'<p class="hint">Belum ada soal.</p>';
+const bins=[[0,49],[50,64],[65,74],[75,84],[85,100]];const counts=bins.map(([a,b])=>S.results.filter(r=>r.score>=a&&r.score<=b).length);const max=Math.max(1,...counts);
+$("distChart").innerHTML=bins.map(([a,b],i)=>`<div class="bar-row"><span>${a}–${b}</span><div class="bar"><i style="width:${counts[i]/max*100}%"></i></div><span>${counts[i]} siswa</span></div>`).join("")+(S.results.length?`<p class="hint" style="margin-top:10px">Rata-rata ${(S.results.reduce((x,r)=>x+r.score,0)/S.results.length).toFixed(1)} · tertinggi ${Math.max(...S.results.map(r=>r.score))} · terendah ${Math.min(...S.results.map(r=>r.score))} · tuntas KKM ${S.results.filter(r=>r.score>=r.kkm).length}/${S.results.length}</p>`:'<p class="hint">Belum ada hasil untuk digrafikkan.</p>')}
+$("exportCsv").onclick=()=>{const rows=[["NIS","Nama","Nilai","Benar","Total soal","KKM","Tuntas","Pindah tab","Selesai"],...S.results.map(r=>[r.nis,r.name,r.score,r.correct,r.total,r.kkm,r.score>=r.kkm?"Ya":"Tidak",r.violations,new Date(r.finishedAt).toISOString()])];
+download("hasil-cbt.csv",rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n"),"text/csv")};
+$("exportJson").onclick=()=>download("hasil-cbt.json",JSON.stringify(S.results,null,2));
+$("clearResults").onclick=()=>{if(confirm("Hapus semua hasil?")){S.results=[];save();renderStudio()}};
+function renderStudio(){renderStats();renderQuestions();renderResults();$("participants").value=S.participants.map(p=>[p.nis,p.name,p.kelas].join(";")).join("\n")}
+let tick=null;
+function renderExam(){const s=S.settings;
+$("loginHint").textContent=`${s.title} · ${s.mapel} Kelas ${s.kelas} · ${S.questions.length} soal · ${s.duration} menit · KKM ${s.kkm}`+(S.session?` · Ada sesi berjalan atas nama ${S.session.name}, masuk lagi untuk melanjutkan.`:"");
+$("loginCard").hidden=!!S.session;$("examCard").hidden=!S.session||S.session.locked;$("lockedCard").hidden=!S.session||!S.session.locked;
+if(S.session&&!S.session.locked)drawQuestion();startTick()}
+$("startExam").onclick=()=>{const s=S.settings,nis=$("exNis").value.trim(),token=$("exToken").value.trim().toUpperCase();
+if(S.session){if(nis&&nis!==S.session.nis){alert("Ada sesi berjalan untuk NIS "+S.session.nis+". Selesaikan atau minta guru membatalkannya di Studio.");return}renderExam();return}
+if(!S.questions.length){alert("Bank soal masih kosong. Minta guru mengisi Studio Guru dulu.");return}
+if(token!==s.token){alert("Token salah. Minta token yang benar dari guru.");return}
+let name=$("exName").value.trim();
+if(S.participants.length){const p=S.participants.find(p=>p.nis===nis);if(!p){alert("NIS tidak terdaftar. Periksa lagi atau lapor guru.");return}name=p.name}
+if(!nis&&!name){alert("Isi NIS atau nama dulu.");return}
+const order=(s.shuffleQ?shuffle(S.questions):S.questions).map(q=>q.id);
+const optOrder={};S.questions.forEach(q=>optOrder[q.id]=s.shuffleO?shuffle([0,1,2,3]):[0,1,2,3]);
+S.session={nis:nis||"-",name:name||nis,order,optOrder,answers:{},flags:{},current:0,violations:0,locked:false,startedAt:Date.now(),endsAt:Date.now()+s.duration*60000};
+save();$("resultCard").hidden=true;renderExam()};
+function curQ(){return S.questions.find(q=>q.id===S.session.order[S.session.current])}
+function drawQuestion(){const ses=S.session,q=curQ();if(!q)return;const s=S.settings;
+$("exTitle").textContent=s.title+" — "+s.mapel;$("exWho").textContent=ses.name+" · NIS "+ses.nis+" · Kelas "+s.kelas;
+$("violInfo").textContent=`Pindah tab terdeteksi: ${ses.violations}× dari batas ${s.maxViolations}×.`;
+$("navNums").innerHTML=ses.order.map((id,i)=>`<button data-nav="${i}" class="${ses.flags[id]?"flag":id in ses.answers?"done":""} ${i===ses.current?"cur":""}">${i+1}</button>`).join("");
+document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{ses.current=+b.dataset.nav;save();drawQuestion()});
+const done=Object.keys(ses.answers).length;
+$("progressInfo").textContent=`Terjawab ${done} dari ${ses.order.length} soal · ditandai ragu ${Object.keys(ses.flags).filter(k=>ses.flags[k]).length}`;
+$("qHead").textContent=`Soal ${ses.current+1} dari ${ses.order.length} · bobot ${q.weight}`;
+$("qBody").textContent=q.q;$("qImage").hidden=!q.img;if(q.img)$("qImage").src=q.img;
+$("opts").innerHTML=ses.optOrder[q.id].map((oi,pos)=>`<button class="opt ${ses.answers[q.id]===oi?"sel":""}" data-opt="${oi}"><span class="letter">${LET[pos]}</span><span>${esc(q.opts[oi])}</span></button>`).join("");
+document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{ses.answers[q.id]=+b.dataset.opt;save();drawQuestion()});
+$("flagQ").textContent=ses.flags[q.id]?"🚩 Ragu (klik untuk batal)":"🚩 Tandai ragu"}
+$("prevQ").onclick=()=>{S.session.current=Math.max(0,S.session.current-1);save();drawQuestion()};
+$("nextQ").onclick=()=>{S.session.current=Math.min(S.session.order.length-1,S.session.current+1);save();drawQuestion()};
+$("flagQ").onclick=()=>{const q=curQ();S.session.flags[q.id]=!S.session.flags[q.id];save();drawQuestion()};
+function startTick(){clearInterval(tick);const upd=()=>{if(!S.session)return;const left=S.session.endsAt-Date.now();
+if(left<=0){$("timer").textContent="00:00";submitExam(true);return}
+const m=Math.floor(left/60000),d=Math.floor(left%60000/1000);
+$("timer").textContent=String(m).padStart(2,"0")+":"+String(d).padStart(2,"0");$("timer").classList.toggle("low",left<60000)};
+upd();tick=setInterval(upd,500)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.session&&!S.session.locked&&!$("panelExam").hidden){
+S.session.violations++;const max=S.settings.maxViolations;
+if(S.session.violations>=max){S.session.locked=true;save();renderExam();alert("Ujian terkunci: batas pindah tab ("+max+"×) terlampaui. Minta guru membuka kunci di Studio Guru.")}
+else{save();drawQuestion();alert("Peringatan: pindah tab terdeteksi ("+S.session.violations+"× dari batas "+max+"×). Tetap di halaman ujian!")}}});
+function submitExam(auto){const ses=S.session;if(!ses)return;
+if(!auto){const kosong=ses.order.length-Object.keys(ses.answers).length;
+if(!confirm(kosong?`Masih ada ${kosong} soal kosong. Tetap kumpulkan?`:"Kumpulkan jawaban sekarang?"))return}
+let got=0,totalW=0,correct=0;S.questions.forEach(q=>{totalW+=+q.weight||0;if(ses.answers[q.id]===q.key){got+=+q.weight||0;correct++}});
+const score=totalW?Math.round(got/totalW*100):0;
+const result={nis:ses.nis,name:ses.name,score,correct,total:S.questions.length,kkm:S.settings.kkm,violations:ses.violations,answers:{...ses.answers},finishedAt:Date.now(),auto:!!auto};
+S.results.push(result);const review=S.settings.showReview;S.session=null;save();clearInterval(tick);
+$("loginCard").hidden=true;$("examCard").hidden=true;$("lockedCard").hidden=true;$("resultCard").hidden=false;
+$("resScore").textContent=score;$("resInfo").innerHTML=`${esc(result.name)} · benar ${correct} dari ${result.total} soal · KKM ${result.kkm} · <span class="pill ${score>=result.kkm?"":"no"}">${score>=result.kkm?"Tuntas 🎉":"Belum tuntas, semangat remedial!"}</span>`+(auto?" · waktu habis, terkumpul otomatis":"");
+$("resReview").innerHTML=review?S.questions.map((q,i)=>{const a=result.answers[q.id];return`<div class="qitem"><b>${i+1}. ${esc(q.q)}</b><br>Jawabanmu: ${a===undefined?"(kosong)":LET[a]+". "+esc(q.opts[a])} · Kunci: ${LET[q.key]}. ${esc(q.opts[q.key])} ${a===q.key?'<span class="pill">Benar</span>':'<span class="pill no">Salah</span>'}${q.explain?`<br><span class="hint">${esc(q.explain)}</span>`:""}</div>`}).join(""):'<p class="hint">Pembahasan ditutup guru untuk ujian ini.</p>'}
+$("submitExam").onclick=()=>submitExam(false);
+$("submitLocked").onclick=()=>submitExam(false);
+$("backLogin").onclick=()=>{$("resultCard").hidden=true;$("exToken").value="";renderExam()};
+bindSettings();renderStudio();if(S.session)showMode(true);
 </script></body></html>
