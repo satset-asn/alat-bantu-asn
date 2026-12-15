@@ -1,6 +1,6 @@
 # Alat Bantu Guru SD
 
-Alat bantu gratis untuk guru Sekolah Dasar di Indonesia: membuat catatan wali kelas rapor dan merekap absensi siswa. Satu berkas HTML, tanpa instalasi, tanpa akun, dan semua proses berjalan lokal di browser — data siswa tidak pernah dikirim ke mana pun.
+Alat bantu gratis untuk guru Sekolah Dasar di Indonesia, enam alat dalam satu tempat: Catatan Wali Kelas, Rekap Absensi, e-Rapor, Jurnal Mengajar, Ujian CBT, dan Bel Sekolah. Tanpa instalasi, tanpa akun, semua proses berjalan lokal di browser — data siswa tidak pernah dikirim ke server mana pun. Buka langsung di https://satset-asn.github.io/alat-bantu-guru-sd/
 
 ## Fitur
 
@@ -30,15 +30,15 @@ Alat bantu gratis untuk guru Sekolah Dasar di Indonesia: membuat catatan wali ke
 
 ## Cara memakai
 
-1. Unduh berkas `index.html` dari repo ini.
-2. Buka berkas itu di browser apa pun (Chrome, Edge, Firefox) di laptop atau HP. Tidak perlu internet setelah berkas terunduh, kecuali font tampilan.
-3. Pilih tab **Catatan Wali Kelas** atau **Rekap Absensi**, isi datanya, lalu salin hasilnya.
+1. Buka https://satset-asn.github.io/alat-bantu-guru-sd/ di browser apa pun, laptop atau HP.
+2. Pilih salah satu dari enam tab alat, isi datanya, lalu salin, unduh, atau cetak hasilnya.
+3. Rekap absensi dan catatan wali dari halaman utama bisa dikirim satu klik ke e-Rapor.
 
-Atau aktifkan GitHub Pages pada repo ini (Settings → Pages → Deploy from a branch → `main`), lalu alat ini bisa dibuka langsung dari alamat `https://<username>.github.io/alat-bantu-guru-sd/`.
+Bisa juga diunduh berkas HTML-nya dari repo ini dan dibuka luring, kecuali font tampilan.
 
 ## Privasi
 
-Semua perhitungan berjalan di browser pengguna. Tidak ada server, tidak ada pelacakan, tidak ada data yang dikirim atau disimpan di luar perangkat. Nama siswa yang dimasukkan hanya hidup selama halaman terbuka.
+Semua perhitungan berjalan di browser pengguna. Tidak ada server dan tidak ada pelacakan. Data tersimpan lokal di browser perangkat pengguna (localStorage) agar tidak hilang saat halaman ditutup, tidak pernah dikirim ke mana pun, dan bisa dihapus lewat tombol reset atau cadangan di tiap alat.
 
 ## Kontribusi
 
