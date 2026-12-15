@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Alat Bantu Guru SD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef4ef; --surface:#ffffff; --surface2:#f4f9f4; --ink:#17301f; --muted:#5b6f60;
+    --line:#d7e3d9; --primary:#177245; --primary-dark:#0f5a34; --primary-soft:#e2f1e6;
+    --accent:#e9a13b; --accent-soft:#fdf0da; --danger:#b3382e; --danger-soft:#fbe9e7;
+    --header-bg:#14532d; --header-ink:#f2f8f2; --header-muted:#c4ddc9;
+    --shadow:0 1px 2px rgba(20,60,35,.06),0 8px 24px -12px rgba(20,60,35,.18);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1611; --surface:#172219; --surface2:#1c2a1f; --ink:#e9f3ea; --muted:#a9bfaC;
+      --line:#2b3d2f; --primary:#35a566; --primary-dark:#2b8a54; --primary-soft:#1e3527;
+      --accent:#f0b45a; --accent-soft:#3a2d17; --danger:#f08a80; --danger-soft:#3d201d;
+      --header-bg:#123d24; --header-ink:#eef7ee; --header-muted:#b7d3bc;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+  h1,h2,h3{font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;line-height:1.15;margin:0}
+  p{margin:0}
+  button{font:inherit;cursor:pointer}
+  button,select,input{min-height:44px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+  /* ---------- header ---------- */
+  .hero{
+    background:var(--header-bg); color:var(--header-ink);
+    border-radius:22px; padding:28px 26px 24px; position:relative; overflow:hidden;
+    background-image:radial-gradient(rgba(255,255,255,.13) 1.4px,transparent 1.5px);
+    background-size:22px 22px;
+  }
+  .hero h1{font-size:clamp(1.55rem,4.5vw,2.3rem);font-weight:700;max-width:22ch;position:relative}
+  .hero h1 .hl{color:var(--accent)}
+  .hero .sub{color:var(--header-muted);margin-top:10px;max-width:62ch;position:relative}
+  .privacy{
+    display:flex;gap:10px;align-items:flex-start;margin-top:18px;position:relative;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);
+    border-radius:12px;padding:12px 14px;font-size:.92rem;max-width:72ch;
+  }
+  .privacy svg{flex:0 0 auto;margin-top:2px}
+  .privacy strong{color:#fff}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 16px}
+  .tab{
+    display:flex;align-items:center;gap:12px;text-align:left;
+    background:var(--surface);color:var(--ink);border:2px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px;min-height:64px;box-shadow:var(--shadow);
+  }
+  .tab svg{flex:0 0 auto;color:var(--primary)}
+  .tab .t-title{font-weight:800;display:block;line-height:1.25}
+  .tab .t-desc{font-size:.85rem;color:var(--muted);display:block;line-height:1.35;margin-top:2px}
+  .tab[aria-selected="true"]{border-color:var(--primary);background:var(--primary-soft)}
+  @media (max-width:560px){ .tab .t-desc{display:none} .tab{padding:12px} }
+
+  .panel[hidden]{display:none}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;margin-bottom:16px;
+  }
+  .card h2{font-size:1.2rem;margin-bottom:6px}
+  .card h3{font-size:1.02rem;margin-bottom:6px}
+  .hint{color:var(--muted);font-size:.92rem}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 4px;padding:0;list-style:none;counter-reset:step}
+  .steps li{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.92rem}
+  .steps li::before{
+    counter-increment:step;content:counter(step);
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;
+    font-weight:800;font-size:.85rem;margin-bottom:8px;
+  }
+  .steps li span{display:block}
+  @media (max-width:720px){ .steps{grid-template-columns:1fr} }
+
+  label.field{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
+  .field-note{font-weight:500;color:var(--muted);font-size:.85rem}
+  textarea,input[type="text"],input[type="number"],select{
+    width:100%;font:inherit;color:var(--ink);background:var(--surface);
+    border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;
+  }
+  textarea{resize:vertical;line-height:1.5}
+  select{appearance:none;padding-right:36px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23177245' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 13px center}
+  textarea:focus,input:focus,select:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--primary-soft)}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:860px){ .grid-4{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .grid-2,.grid-4{grid-template-columns:1fr} }
+  .mt{margin-top:16px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:12px;border:1.5px solid var(--line);background:var(--surface);
+    color:var(--ink);font-weight:700;padding:10px 18px;min-height:46px;text-decoration:none;
+  }
+  .btn:hover{border-color:var(--primary)}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.primary:hover{background:var(--primary-dark)}
+  .btn.accent{background:var(--accent);border-color:var(--accent);color:#3a2703}
+  .btn.small{min-height:40px;padding:7px 14px;font-size:.92rem}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+  .btn-row .spacer{flex:1}
+  .count-note{font-size:.9rem;color:var(--muted);font-weight:600}
+
+  .alert{
+    display:none;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:.93rem;
+    background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);
+  }
+  .alert.show{display:block}
+  .alert ul{margin:6px 0 0;padding-left:20px}
+
+  /* ---------- student config ---------- */
+  .student-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media (max-width:860px){ .student-grid{grid-template-columns:1fr} }
+  .student-card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .student-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    background:var(--primary);color:#fff;font-weight:800;font-size:.9rem;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .student-head .name{font-weight:800;overflow-wrap:anywhere}
+  .student-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:460px){ .student-fields{grid-template-columns:1fr} }
+  .student-fields label{font-size:.82rem;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+  .student-fields select{min-height:42px;font-size:.94rem;padding:8px 32px 8px 10px}
+
+  /* ---------- results ---------- */
+  .result-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:var(--surface)}
+  .result-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .result-head .name{font-weight:800;flex:1;min-width:120px;overflow-wrap:anywhere}
+  .badge{font-size:.78rem;font-weight:700;background:var(--accent-soft);color:var(--ink);
+    border:1px solid var(--accent);border-radius:999px;padding:2px 10px}
+  .result-card textarea{min-height:96px;background:var(--surface2)}
+
+  /* ---------- absensi ---------- */
+  .segmented{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--line);
+    border-radius:12px;overflow:hidden;margin-bottom:16px}
+  .segmented button{background:var(--surface);border:0;color:var(--muted);font-weight:700;padding:12px 10px;min-height:48px}
+  .segmented button[aria-pressed="true"]{background:var(--primary);color:#fff}
+  .example{
+    background:var(--surface2);border:1px dashed var(--primary);border-radius:12px;
+    padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .legend span{background:var(--primary-soft);border-radius:999px;padding:4px 12px;font-size:.87rem;font-weight:600}
+  .legend b{color:var(--primary-dark)}
+  @media (prefers-color-scheme:dark){ .legend b{color:var(--primary)} }
+
+  .manual-row{display:grid;grid-template-columns:1fr 84px 84px 84px 44px;gap:10px;align-items:end;margin-top:10px}
+  .manual-row label{font-size:.82rem;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+  .manual-row input{text-align:center}
+  .manual-row input[type="text"]{text-align:left}
+  .icon-btn{
+    width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--danger);font-size:1.15rem;font-weight:800;line-height:1;
+  }
+  @media (max-width:560px){
+    .manual-row{grid-template-columns:1fr 1fr 1fr 40px;gap:8px;
+      border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--surface2)}
+    .manual-row>div:first-child{grid-column:1/-1}
+    .icon-btn{width:40px}
+  }
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin:14px 0}
+  .stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center}
+  .stat .v{font-family:"Bricolage Grotesque",sans-serif;font-size:1.5rem;font-weight:700;color:var(--primary-dark)}
+  @media (prefers-color-scheme:dark){ .stat .v{color:var(--primary)} }
+  .stat .k{font-size:.83rem;color:var(--muted);font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:.96rem}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center}
+  th{background:var(--primary-soft);font-weight:800;font-size:.88rem}
+  td.nama,th.nama{text-align:left;font-weight:700;overflow-wrap:anywhere}
+  tbody tr:hover{background:var(--surface2)}
+  tfoot td{font-weight:800;background:var(--surface2);border-top:2px solid var(--primary)}
+  @media (max-width:560px){
+    table,thead,tbody,tfoot,tr,td{display:block;width:100%}
+    thead{display:none}
+    tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:8px 12px;background:var(--surface)}
+    td{border:0;padding:5px 0;display:flex;justify-content:space-between;gap:16px;text-align:right}
+    td::before{content:attr(data-label);font-weight:700;color:var(--muted);text-align:left}
+    td.nama{font-size:1.02rem;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+    td.nama::before{content:""}
+    tfoot td{background:transparent;border-top:0}
+    tfoot tr{background:var(--primary-soft)}
+  }
+
+  .footer{color:var(--muted);font-size:.9rem;text-align:center;margin-top:8px;padding:0 12px}
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);font-weight:700;font-size:.93rem;
+    padding:12px 20px;border-radius:999px;box-shadow:var(--shadow);z-index:50;
+    transition:opacity .25s ease,transform .25s ease;max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){ .toast{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Catatan wali kelas &amp; rekap absensi, <span class="hl">selesai lebih cepat.</span></h1>
+    <p class="sub">Dua alat praktis untuk guru SD: membuat catatan wali kelas pola apresiasi–saran–harapan untuk satu kelas sekaligus, dan merekap kehadiran Sakit, Izin, dan Alfa siap salin ke e-Rapor atau Excel.</p>
+    <div class="privacy">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0b45a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p><strong>Privasi aman:</strong> semua proses berjalan lokal di browser ini. Nama dan data siswa tidak dikirim ke mana pun dan tidak disimpan — data hilang saat halaman ditutup, jadi salin hasilnya sebelum berpindah halaman.</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Pilih alat">
+    <button class="tab" role="tab" id="tab-catatan" aria-selected="true" aria-controls="panel-catatan" data-tab="catatan">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h13a1 1 0 0 1 1 1v17l-3.5-2.4L12 21l-3.5-2.4L5 21V4a1 1 0 0 1 1-1z" transform="translate(-1 0)"/><path d="M8.5 8h7M8.5 12h7"/></svg>
+      <span><span class="t-title">Catatan Wali Kelas</span><span class="t-desc">Apresiasi, saran, harapan — bervariasi tiap siswa</span></span>
+    </button>
+    <button class="tab" role="tab" id="tab-absensi" aria-selected="false" aria-controls="panel-absensi" data-tab="absensi">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/></svg>
+      <span><span class="t-title">Rekap Absensi</span><span class="t-desc">Hitung Hadir, Sakit, Izin, Alfa per siswa</span></span>
+    </button>
+  </nav>
+
+  <!-- ================= ALAT 1: CATATAN WALI KELAS ================= -->
+  <section class="panel" id="panel-catatan" role="tabpanel" aria-labelledby="tab-catatan">
+    <div class="card">
+      <h2>Cara pakai</h2>
+      <ol class="steps">
+        <li><span>Tempel daftar nama siswa, satu nama per baris, lalu pilih kelas dan semester.</span></li>
+        <li><span>Klik <b>Siapkan daftar siswa</b>, lalu atur kategori capaian, mata pelajaran, dan kehadiran tiap siswa.</span></li>
+        <li><span>Klik <b>Buat catatan</b>. Hasilnya bisa diedit, disalin per siswa, atau disalin semuanya sekaligus.</span></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>1. Daftar siswa</h2>
+      <label class="field" for="namesInput">Nama siswa <span class="field-note">(satu nama per baris, boleh tempel dari Excel)</span></label>
+      <textarea id="namesInput" rows="7" placeholder="Siswa A&#10;Siswa B&#10;Siswa C"></textarea>
+      <div class="grid-2 mt">
+        <div>
+          <label class="field" for="kelasSelect">Kelas</label>
+          <select id="kelasSelect">
+            <option value="1">Kelas 1</option>
+            <option value="2">Kelas 2</option>
+            <option value="3">Kelas 3</option>
+            <option value="4" selected>Kelas 4</option>
+            <option value="5">Kelas 5</option>
+            <option value="6">Kelas 6</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="semesterSelect">Semester</label>
+          <select id="semesterSelect">
+            <option value="1" selected>Semester 1 (Ganjil)</option>
+            <option value="2">Semester 2 (Genap)</option>
+          </select>
+        </div>
+      </div>
+
+      <h3 class="mt">Pengaturan bawaan</h3>
+      <p class="hint">Diterapkan ke semua siswa saat daftar disiapkan, supaya tidak perlu mengisi satu per satu dari nol. Setelah itu tiap siswa tetap bisa diubah sendiri.</p>
+      <div class="grid-4 mt" style="margin-top:12px">
+        <div>
+          <label class="field" for="defKategori">Kategori capaian</label>
+          <select id="defKategori"></select>
+        </div>
+        <div>
+          <label class="field" for="defKuat">Mapel terkuat</label>
+          <select id="defKuat"></select>
+        </div>
+        <div>
+          <label class="field" for="defLemah">Perlu ditingkatkan</label>
+          <select id="defLemah"></select>
+        </div>
+        <div>
+          <label class="field" for="defHadir">Kehadiran</label>
+          <select id="defHadir"></select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="prepareBtn" type="button">Siapkan daftar siswa</button>
+        <button class="btn" id="exampleNamesBtn" type="button">Isi contoh</button>
+        <button class="btn" id="clearNamesBtn" type="button">Kosongkan</button>
+        <span class="spacer"></span>
+        <span class="count-note" id="nameCount" aria-live="polite">0 siswa terdeteksi</span>
+      </div>
+      <div class="alert" id="catatanAlert" role="alert"></div>
+    </div>
+
+    <div class="card" id="configCard" hidden>
+      <h2>2. Atur tiap siswa</h2>
+      <p class="hint">Sesuaikan kategori, mata pelajaran terkuat, mata pelajaran yang perlu ditingkatkan, dan catatan kehadiran untuk masing-masing siswa.</p>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn small" id="applyDefaultsBtn" type="button">Terapkan pengaturan bawaan ke semua</button>
+        <span class="spacer"></span>
+        <span class="count-note" id="configCount"></span>
+      </div>
+      <div class="student-grid" id="studentGrid"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="generateBtn" type="button">Buat catatan</button>
+        <button class="btn accent" id="shuffleBtn" type="button" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          Acak ulang variasi kalimat
+        </button>
+      </div>
+      <p class="hint" style="margin-top:10px">Kalimat diacak dari bank kalimat yang besar, jadi siswa dengan kategori yang sama tetap mendapat redaksi yang berbeda. Mengacak ulang akan mengganti hasil yang sedang tampil.</p>
+    </div>
+
+    <div class="card" id="resultsCard" hidden>
+      <h2>3. Hasil catatan</h2>
+      <p class="hint">Tiga kalimat per siswa: apresiasi, saran, harapan. Teks di kotak hasil bisa diedit dulu sebelum disalin.</p>
+      <div class="btn-row">
+        <button class="btn primary" id="copyAllBtn" type="button">Salin semua catatan</button>
+        <button class="btn" id="downloadNotesBtn" type="button">Unduh .txt</button>
+        <span class="spacer"></span>
+        <span class="count-note" id="resultsCount"></span>
+      </div>
+      <div id="resultsList"></div>
+    </div>
+  </section>
+
+  <!-- ================= ALAT 2: REKAP ABSENSI ================= -->
+  <section class="panel" id="panel-absensi" role="tabpanel" aria-labelledby="tab-absensi" hidden>
+    <div class="card">
+      <h2>Cara pakai</h2>
+      <ol class="steps">
+        <li><span>Pilih cara isi: tempel kode kehadiran harian, atau ketik hitungan Sakit–Izin–Alfa secara manual.</span></li>
+        <li><span>Klik <b>Hitung rekap</b> untuk melihat total Hadir, Sakit, Izin, dan Alfa tiap siswa.</span></li>
+        <li><span>Klik <b>Salin tabel</b>, lalu tempel langsung ke Excel atau spreadsheet e-Rapor.</span></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Isi data absensi</h2>
+      <div class="segmented" role="group" aria-label="Cara isi absensi">
+        <button type="button" id="modeKodeBtn" aria-pressed="true">Tempel kode harian</button>
+        <button type="button" id="modeManualBtn" aria-pressed="false">Hitungan manual</button>
+      </div>
+
+      <div id="modeKode">
+        <label class="field" for="absensiInput">Data kehadiran harian <span class="field-note">(satu siswa per baris: nama, lalu kode tiap hari)</span></label>
+        <textarea id="absensiInput" rows="8" placeholder="Siswa A H H S H I H H&#10;Siswa B H,H,H,A,H,H,H"></textarea>
+        <div class="legend" aria-label="Arti kode">
+          <span><b>H</b> = Hadir</span><span><b>S</b> = Sakit</span><span><b>I</b> = Izin</span><span><b>A</b> = Alfa</span>
+        </div>
+        <p class="hint" style="margin-top:12px">Format yang diterima: kode dipisah spasi atau koma, boleh juga ditulis rapat seperti <b>HHSHIH</b>. Nama yang sama di beberapa baris (misalnya per bulan) akan digabung otomatis.</p>
+        <div class="example" aria-label="Contoh format isian">Siswa A H H S H I H H H H H
+Siswa B H,H,H,A,H,H,H,H,H,H
+Siswa C: H H H H H S H H H H</div>
+        <div class="btn-row">
+          <button class="btn primary" id="hitungKodeBtn" type="button">Hitung rekap</button>
+          <button class="btn" id="exampleAbsensiBtn" type="button">Isi contoh</button>
+          <button class="btn" id="clearAbsensiBtn" type="button">Kosongkan</button>
+        </div>
+      </div>
+
+      <div id="modeManual" hidden>
+        <div class="grid-2">
+          <div>
+            <label class="field" for="totalHariInput">Jumlah hari efektif <span class="field-note">(opsional, untuk menghitung Hadir)</span></label>
+            <input type="number" id="totalHariInput" min="0" step="1" inputmode="numeric" placeholder="mis. 120">
+          </div>
+          <div>
+            <label class="field">&nbsp;</label>
+            <button class="btn" id="importNamesBtn" type="button" style="width:100%">Ambil nama dari tab Catatan Wali Kelas</button>
+          </div>
+        </div>
+        <div id="manualRows"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="hitungManualBtn" type="button">Hitung rekap</button>
+          <button class="btn" id="addRowBtn" type="button">+ Tambah siswa</button>
+        </div>
+        <p class="hint" style="margin-top:10px">Isi Sakit, Izin, dan Alfa tiap siswa. Jika jumlah hari efektif diisi, kolom Hadir dihitung otomatis dari sisanya.</p>
+      </div>
+
+      <div class="alert" id="absensiAlert" role="alert"></div>
+    </div>
+
+    <div class="card" id="rekapCard" hidden>
+      <h2>Hasil rekap</h2>
+      <div class="stats" id="rekapStats"></div>
+      <div id="rekapTableWrap"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="copyTableBtn" type="button">Salin tabel</button>
+        <button class="btn" id="downloadCsvBtn" type="button">Unduh CSV</button>
+        <span class="spacer"></span>
+        <span class="count-note">Siap tempel ke Excel / spreadsheet</span>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">Dibuat untuk membantu guru SD. Periksa kembali nama, angka, dan kalimatnya sebelum dimasukkan ke e-Rapor.</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= util ================= */
+  function $(id){ return document.getElementById(id); }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : "Gagal menyalin otomatis — blok teksnya lalu salin manual.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else { fallback(); }
+  }
+  function download(filename, text, mime){
+    var blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  }
+  function showAlert(el, html){
+    if (!html){ el.classList.remove("show"); el.innerHTML = ""; return; }
+    el.innerHTML = html;
+    el.classList.add("show");
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  /* ================= tabs ================= */
+  var tabBtns = document.querySelectorAll(".tab");
+  tabBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      tabBtns.forEach(function(b){ b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
+      $("panel-catatan").hidden = btn.dataset.tab !== "catatan";
+      $("panel-absensi").hidden = btn.dataset.tab !== "absensi";
+    });
+  });
+
+  /* ================= ALAT 1: CATATAN ================= */
+  var KATEGORI = [
+    {value:"sangat-baik", label:"Sangat baik"},
+    {value:"baik", label:"Baik"},
+    {value:"berkembang", label:"Berkembang"},
+    {value:"perlu-dukungan", label:"Perlu dukungan"}
+  ];
+  var MAPEL = [
+    "Bahasa Indonesia","Matematika","IPAS","Pendidikan Pancasila","Bahasa Inggris",
+    "Seni Rupa","PJOK","Pendidikan Agama","Bahasa Daerah","Informatika"
+  ];
+  var KEHADIRAN = [
+    {value:"hadir-penuh", label:"Hadir penuh"},
+    {value:"kadang-sakit", label:"Kadang sakit"},
+    {value:"sering-izin", label:"Sering izin"},
+    {value:"perlu-ditingkatkan", label:"Kehadiran perlu ditingkatkan"}
+  ];
+
+  var APRESIASI = {
+    "sangat-baik":[
+      "Ananda {nama} menunjukkan capaian belajar yang sangat baik di kelas {kelas}, terutama pada mata pelajaran {kuat} yang dikuasainya dengan percaya diri.",
+      "Prestasi Ananda {nama} semester ini sangat membanggakan, dengan penguasaan {kuat} yang menonjol di antara teman-temannya.",
+      "Ananda {nama} belajar dengan tekun dan hasilnya sangat baik, terlihat dari kemampuannya yang unggul dalam {kuat}.",
+      "Capaian Ananda {nama} di kelas {kelas} tergolong sangat baik; ia cepat memahami materi dan bersinar pada pelajaran {kuat}.",
+      "Ananda {nama} menunjukkan semangat belajar yang tinggi dan meraih hasil sangat baik, khususnya dalam {kuat}.",
+      "Hasil belajar Ananda {nama} semester ini sangat memuaskan, ditunjang ketelitian dan penguasaan {kuat} yang kuat.",
+      "Ananda {nama} tampil konsisten dan berprestasi sangat baik, terutama saat mengerjakan tugas-tugas {kuat}.",
+      "Kemajuan Ananda {nama} di kelas {kelas} sangat menggembirakan, dengan capaian terbaiknya pada mata pelajaran {kuat}."
+    ],
+    "baik":[
+      "Ananda {nama} menunjukkan capaian belajar yang baik di kelas {kelas}, terutama pada mata pelajaran {kuat}.",
+      "Hasil belajar Ananda {nama} semester ini baik dan stabil, dengan kekuatan yang tampak pada pelajaran {kuat}.",
+      "Ananda {nama} mengikuti pembelajaran dengan baik dan menunjukkan penguasaan yang cukup mantap dalam {kuat}.",
+      "Capaian Ananda {nama} tergolong baik; ia aktif di kelas dan menonjol pada mata pelajaran {kuat}.",
+      "Ananda {nama} belajar dengan rajin dan meraih hasil yang baik, khususnya dalam {kuat}.",
+      "Perkembangan Ananda {nama} di kelas {kelas} berjalan baik, terlihat dari kemampuannya dalam {kuat}.",
+      "Ananda {nama} menunjukkan usaha yang sungguh-sungguh dan capaian yang baik, terutama pada pelajaran {kuat}.",
+      "Hasil belajar Ananda {nama} semester ini memuaskan, dengan {kuat} sebagai mata pelajaran terkuatnya."
+    ],
+    "berkembang":[
+      "Ananda {nama} menunjukkan perkembangan belajar yang terus membaik di kelas {kelas}, terutama pada mata pelajaran {kuat}.",
+      "Capaian Ananda {nama} semester ini berkembang dengan baik, dan kekuatannya mulai tampak pada pelajaran {kuat}.",
+      "Ananda {nama} berusaha mengikuti pembelajaran dengan tekun; kemajuannya terlihat jelas dalam {kuat}.",
+      "Perkembangan Ananda {nama} di kelas {kelas} menggembirakan, khususnya pada mata pelajaran {kuat} yang semakin dikuasainya.",
+      "Ananda {nama} menunjukkan kemajuan yang berarti semester ini, terutama dalam memahami materi {kuat}.",
+      "Hasil belajar Ananda {nama} terus berkembang, ditandai penguasaan {kuat} yang semakin baik dari waktu ke waktu.",
+      "Ananda {nama} mulai percaya diri dalam belajar dan menunjukkan perkembangan yang positif pada pelajaran {kuat}.",
+      "Kemajuan Ananda {nama} semester ini patut diapresiasi, terutama usahanya yang membuahkan hasil dalam {kuat}."
+    ],
+    "perlu-dukungan":[
+      "Ananda {nama} menunjukkan usaha yang baik dalam mengikuti pembelajaran di kelas {kelas}, dan mulai menunjukkan kekuatan pada mata pelajaran {kuat}.",
+      "Ananda {nama} terus berusaha belajar dengan tekun; minat dan kemampuannya tampak pada pelajaran {kuat}.",
+      "Meskipun masih memerlukan pendampingan, Ananda {nama} menunjukkan kemajuan kecil yang berarti, terutama dalam {kuat}.",
+      "Ananda {nama} memiliki potensi yang baik, terlihat dari ketertarikannya pada mata pelajaran {kuat}.",
+      "Usaha Ananda {nama} di kelas {kelas} patut diapresiasi, khususnya keberaniannya mencoba dan kemampuannya dalam {kuat}.",
+      "Ananda {nama} menunjukkan perkembangan yang perlahan namun nyata, terutama pada pelajaran {kuat}.",
+      "Dengan bimbingan yang sabar, Ananda {nama} mulai memahami materi dan menonjol dalam {kuat}.",
+      "Ananda {nama} belajar dengan semangat yang perlu terus didukung, dan kekuatannya terlihat pada mata pelajaran {kuat}."
+    ]
+  };
+
+  var SARAN_MAPEL = [
+    "Ke depan, Ananda perlu lebih tekun berlatih {lemah} agar pemahamannya semakin mantap",
+    "Ananda disarankan memperbanyak latihan {lemah} di rumah dengan pendampingan orang tua",
+    "Perhatian lebih pada pelajaran {lemah} akan membantu Ananda mengejar ketertinggalan dan tampil lebih percaya diri",
+    "Ananda perlu membiasakan diri mengulang materi {lemah} secara rutin agar tidak mudah lupa",
+    "Dengan latihan {lemah} yang teratur dan bertahap, Ananda diyakini mampu meningkatkan hasilnya",
+    "Ananda sebaiknya lebih berani bertanya ketika menemui kesulitan pada pelajaran {lemah}",
+    "Ketelitian dan kesabaran dalam mengerjakan soal {lemah} perlu terus dilatih agar hasilnya lebih baik",
+    "Ananda perlu menjaga fokus dan ketekunan, terutama saat mempelajari materi {lemah}",
+    "Pendampingan belajar {lemah} di rumah akan sangat membantu perkembangan Ananda",
+    "Ananda disarankan membaca ulang catatan {lemah} setiap hari agar pemahamannya semakin kuat"
+  ];
+
+  var SARAN_HADIR = {
+    "hadir-penuh":[
+      "kehadiran yang selalu penuh selama semester ini patut dipertahankan",
+      "kedisiplinannya hadir setiap hari merupakan teladan yang baik bagi teman-temannya",
+      "kebiasaan hadir tepat waktu ini semoga terus dijaga",
+      "kehadiran penuhnya menunjukkan tanggung jawab yang patut dipuji",
+      "semangatnya berangkat ke sekolah setiap hari layak diapresiasi"
+    ],
+    "kadang-sakit":[
+      "semoga Ananda selalu sehat agar tidak perlu absen karena sakit",
+      "menjaga pola makan dan istirahat yang cukup akan membantu Ananda tetap bugar mengikuti pelajaran",
+      "kesehatan Ananda perlu dijaga agar kehadirannya di kelas semakin terjaga",
+      "semoga Ananda senantiasa sehat sehingga dapat mengikuti pembelajaran tanpa terputus",
+      "istirahat yang cukup dan makanan bergizi akan mendukung kehadiran Ananda di sekolah"
+    ],
+    "sering-izin":[
+      "kehadiran di kelas sebaiknya ditingkatkan agar Ananda tidak ketinggalan materi",
+      "izin yang terlalu sering perlu dikurangi supaya proses belajar Ananda tidak terputus",
+      "Ananda diharapkan lebih rajin hadir agar dapat mengikuti pelajaran secara utuh",
+      "mengurangi izin dan hadir lebih teratur akan membantu capaian belajar Ananda",
+      "kehadiran yang lebih konsisten akan membuat Ananda lebih mudah memahami materi"
+    ],
+    "perlu-ditingkatkan":[
+      "kedisiplinan hadir di sekolah perlu ditingkatkan agar Ananda tidak tertinggal pelajaran",
+      "Ananda perlu membiasakan diri berangkat tepat waktu dan hadir setiap hari",
+      "kehadiran yang lebih teratur sangat diperlukan untuk mendukung hasil belajar Ananda",
+      "orang tua diharapkan membantu membiasakan Ananda hadir di sekolah setiap hari",
+      "mengurangi ketidakhadiran akan membantu Ananda mengikuti pembelajaran dengan lebih baik"
+    ]
+  };
+
+  var HARAPAN = [
+    "Semoga pada {lanjut} Ananda semakin percaya diri dan terus meraih hasil yang membanggakan.",
+    "Terus semangat belajar, semoga di {lanjut} Ananda mencapai prestasi yang lebih tinggi lagi.",
+    "Semoga {lanjut} menjadi kesempatan bagi Ananda untuk berkembang lebih pesat dan berprestasi.",
+    "Dengan usaha yang konsisten, Ananda diyakini mampu tampil lebih baik pada {lanjut}.",
+    "Semoga Ananda tetap rajin dan bersemangat menyambut {lanjut} dengan hasil yang semakin baik.",
+    "Teruslah berusaha, semoga pada {lanjut} Ananda meraih capaian yang lebih membanggakan.",
+    "Semoga kebiasaan belajar yang baik ini terus terjaga dan membuahkan hasil terbaik di {lanjut}.",
+    "Ananda diharapkan semakin mandiri dan berprestasi pada {lanjut}.",
+    "Semoga {lanjut} membawa kemajuan yang lebih besar bagi Ananda, baik dalam belajar maupun bersikap.",
+    "Tetap semangat, semoga Ananda semakin unggul dan membanggakan pada {lanjut}."
+  ];
+
+  function fillSelect(sel, options, valueKey, labelKey){
+    sel.innerHTML = "";
+    options.forEach(function(o){
+      var opt = document.createElement("option");
+      if (typeof o === "string"){ opt.value = o; opt.textContent = o; }
+      else { opt.value = o[valueKey]; opt.textContent = o[labelKey]; }
+      sel.appendChild(opt);
+    });
+  }
+  fillSelect($("defKategori"), KATEGORI, "value", "label");
+  fillSelect($("defKuat"), MAPEL);
+  fillSelect($("defLemah"), MAPEL);
+  fillSelect($("defHadir"), KEHADIRAN, "value", "label");
+  $("defKategori").value = "baik";
+  $("defKuat").value = "Matematika";
+  $("defLemah").value = "Bahasa Indonesia";
+  $("defHadir").value = "hadir-penuh";
+
+  function parseNames(){
+    return $("namesInput").value.split(/\r?\n/)
+      .map(function(s){ return s.trim().replace(/\s+/g, " "); })
+      .filter(function(s){ return s.length > 0; });
+  }
+  function updateNameCount(){
+    var n = parseNames().length;
+    $("nameCount").textContent = n + " siswa terdeteksi";
+  }
+  $("namesInput").addEventListener("input", updateNameCount);
+  updateNameCount();
+
+  function makeLabeledSelect(labelText, options, valueKey, labelKey, className){
+    var wrap = document.createElement("div");
+    var lab = document.createElement("label");
+    lab.textContent = labelText;
+    var sel = document.createElement("select");
+    sel.className = className;
+    fillSelect(sel, options, valueKey, labelKey);
+    lab.htmlFor = "";
+    wrap.appendChild(lab);
+    wrap.appendChild(sel);
+    return {wrap: wrap, select: sel};
+  }
+
+  var studentCards = []; // {name, kategori, kuat, lemah, hadir}
+
+  function prepareStudents(){
+    var names = parseNames();
+    var alertEl = $("catatanAlert");
+    if (names.length === 0){
+      showAlert(alertEl, "Daftar nama masih kosong. Tempel nama siswa dulu, satu nama per baris — atau klik <b>Isi contoh</b> untuk mencoba.");
+      $("namesInput").focus();
+      return false;
+    }
+    showAlert(alertEl, "");
+    var grid = $("studentGrid");
+    grid.innerHTML = "";
+    studentCards = [];
+    names.forEach(function(name, i){
+      var card = document.createElement("div");
+      card.className = "student-card";
+      var head = document.createElement("div");
+      head.className = "student-head";
+      var num = document.createElement("span");
+      num.className = "num"; num.textContent = i + 1;
+      var nm = document.createElement("span");
+      nm.className = "name"; nm.textContent = name;
+      head.appendChild(num); head.appendChild(nm);
+      card.appendChild(head);
+
+      var fields = document.createElement("div");
+      fields.className = "student-fields";
+      var fKat = makeLabeledSelect("Kategori capaian", KATEGORI, "value", "label", "f-kategori");
+      var fKuat = makeLabeledSelect("Mapel terkuat", MAPEL, null, null, "f-kuat");
+      var fLemah = makeLabeledSelect("Perlu ditingkatkan", MAPEL, null, null, "f-lemah");
+      var fHadir = makeLabeledSelect("Kehadiran", KEHADIRAN, "value", "label", "f-hadir");
+      fKat.select.value = $("defKategori").value;
+      fKuat.select.value = $("defKuat").value;
+      fLemah.select.value = $("defLemah").value;
+      fHadir.select.value = $("defHadir").value;
+      fields.appendChild(fKat.wrap);
+      fields.appendChild(fKuat.wrap);
+      fields.appendChild(fLemah.wrap);
+      fields.appendChild(fHadir.wrap);
+      card.appendChild(fields);
+      grid.appendChild(card);
+      studentCards.push({
+        name: name,
+        kategori: fKat.select, kuat: fKuat.select,
+        lemah: fLemah.select, hadir: fHadir.select
+      });
+    });
+    $("configCard").hidden = false;
+    $("configCount").textContent = names.length + " siswa";
+    $("resultsCard").hidden = true;
+    $("shuffleBtn").disabled = true;
+    return true;
+  }
+
+  $("prepareBtn").addEventListener("click", function(){
+    if (prepareStudents()){
+      toast("Daftar siswa siap — atur tiap siswa lalu klik Buat catatan.");
+      $("configCard").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+  $("applyDefaultsBtn").addEventListener("click", function(){
+    studentCards.forEach(function(c){
+      c.kategori.value = $("defKategori").value;
+      c.kuat.value = $("defKuat").value;
+      c.lemah.value = $("defLemah").value;
+      c.hadir.value = $("defHadir").value;
+    });
+    toast("Pengaturan bawaan diterapkan ke semua siswa.");
+  });
+  $("clearNamesBtn").addEventListener("click", function(){
+    $("namesInput").value = "";
+    updateNameCount();
+    $("configCard").hidden = true;
+    $("resultsCard").hidden = true;
+    studentCards = [];
+    showAlert($("catatanAlert"), "");
+  });
+  $("exampleNamesBtn").addEventListener("click", function(){
+    $("namesInput").value = "Siswa A\nSiswa B\nSiswa C\nSiswa D\nSiswa E";
+    updateNameCount();
+    if (prepareStudents()){
+      var preset = [
+        {k:"sangat-baik", kuat:"Matematika", lemah:"Bahasa Inggris", h:"hadir-penuh"},
+        {k:"baik", kuat:"Bahasa Indonesia", lemah:"Matematika", h:"hadir-penuh"},
+        {k:"berkembang", kuat:"IPAS", lemah:"Bahasa Indonesia", h:"kadang-sakit"},
+        {k:"baik", kuat:"Seni Rupa", lemah:"Matematika", h:"sering-izin"},
+        {k:"perlu-dukungan", kuat:"PJOK", lemah:"Bahasa Indonesia", h:"perlu-ditingkatkan"}
+      ];
+      studentCards.forEach(function(c, i){
+        var p = preset[i % preset.length];
+        c.kategori.value = p.k; c.kuat.value = p.kuat;
+        c.lemah.value = p.lemah; c.hadir.value = p.h;
+      });
+      toast("Contoh terisi — klik Buat catatan untuk melihat hasilnya.");
+      $("configCard").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+
+  /* deck picker: variasi tanpa pengulangan berurutan */
+  function makePicker(){
+    var decks = {}, last = {};
+    return function pick(key, arr){
+      if (!decks[key] || decks[key].length === 0){
+        decks[key] = shuffle(arr.map(function(_, i){ return i; }));
+        if (arr.length > 1 && decks[key][0] === last[key]){
+          var t = decks[key][0]; decks[key][0] = decks[key][1]; decks[key][1] = t;
+        }
+      }
+      var idx = decks[key].shift();
+      last[key] = idx;
+      return arr[idx];
+    };
+  }
+
+  function lanjutText(){
+    var kelas = parseInt($("kelasSelect").value, 10);
+    var sem = parseInt($("semesterSelect").value, 10);
+    if (sem === 1) return "semester berikutnya";
+    if (kelas < 6) return "kelas " + (kelas + 1);
+    return "jenjang pendidikan berikutnya";
+  }
+
+  var lastResults = []; // {name, kategoriLabel, textarea}
+
+  function generateNotes(){
+    if (studentCards.length === 0){
+      showAlert($("catatanAlert"), "Siapkan daftar siswa dulu sebelum membuat catatan.");
+      return;
+    }
+    var sameSubject = studentCards.filter(function(c){ return c.kuat.value === c.lemah.value; });
+    if (sameSubject.length > 0){
+      showAlert($("catatanAlert"),
+        "Mata pelajaran terkuat dan yang perlu ditingkatkan tidak boleh sama. Periksa siswa: <b>" +
+        sameSubject.map(function(c){ return esc(c.name); }).join(", ") + "</b>.");
+      $("catatanAlert").scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    showAlert($("catatanAlert"), "");
+
+    var pick = makePicker();
+    var kelas = $("kelasSelect").value;
+    var lanjut = lanjutText();
+    var katLabel = {};
+    KATEGORI.forEach(function(k){ katLabel[k.value] = k.label; });
+
+    var list = $("resultsList");
+    list.innerHTML = "";
+    lastResults = [];
+
+    studentCards.forEach(function(c, i){
+      var apresiasi = pick("apr-" + c.kategori.value, APRESIASI[c.kategori.value])
+        .replace("{nama}", c.name).replace("{kelas}", kelas).replace("{kuat}", c.kuat.value);
+      var saran = pick("saran", SARAN_MAPEL).replace("{lemah}", c.lemah.value) +
+        "; " + pick("hadir-" + c.hadir.value, SARAN_HADIR[c.hadir.value]) + ".";
+      var harapan = pick("harapan", HARAPAN).replace("{lanjut}", lanjut);
+      var note = apresiasi + " " + saran + " " + harapan;
+
+      var card = document.createElement("div");
+      card.className = "result-card";
+      var head = document.createElement("div");
+      head.className = "result-head";
+      var num = document.createElement("span");
+      num.className = "num"; num.textContent = i + 1;
+      var nm = document.createElement("span");
+      nm.className = "name"; nm.textContent = c.name;
+      var badge = document.createElement("span");
+      badge.className = "badge"; badge.textContent = katLabel[c.kategori.value];
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button"; copyBtn.className = "btn small";
+      copyBtn.textContent = "Salin catatan";
+      head.appendChild(num); head.appendChild(nm);
+      head.appendChild(badge); head.appendChild(copyBtn);
+
+      var ta = document.createElement("textarea");
+      ta.value = note;
+      ta.setAttribute("aria-label", "Catatan wali kelas untuk " + c.name);
+      copyBtn.addEventListener("click", function(){
+        copyText(ta.value.trim(), "Catatan " + c.name + " tersalin.");
+      });
+
+      card.appendChild(head);
+      card.appendChild(ta);
+      list.appendChild(card);
+      lastResults.push({name: c.name, textarea: ta});
+    });
+
+    $("resultsCard").hidden = false;
+    $("resultsCount").textContent = lastResults.length + " catatan";
+    $("shuffleBtn").disabled = false;
+  }
+
+  $("generateBtn").addEventListener("click", function(){
+    generateNotes();
+    if (!$("resultsCard").hidden){
+      toast("Catatan selesai dibuat untuk " + lastResults.length + " siswa.");
+      $("resultsCard").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+  $("shuffleBtn").addEventListener("click", function(){
+    generateNotes();
+    toast("Variasi kalimat diacak ulang.");
+  });
+  $("copyAllBtn").addEventListener("click", function(){
+    if (!lastResults.length) return;
+    var text = lastResults.map(function(r, i){
+      return (i + 1) + ". " + r.name + "\n" + r.textarea.value.trim();
+    }).join("\n\n");
+    copyText(text, "Semua catatan tersalin (" + lastResults.length + " siswa).");
+  });
+  $("downloadNotesBtn").addEventListener("click", function(){
+    if (!lastResults.length) return;
+    var text = "Catatan Wali Kelas — Kelas " + $("kelasSelect").value +
+      " Semester " + $("semesterSelect").value + "\n\n" +
+      lastResults.map(function(r, i){
+        return (i + 1) + ". " + r.name + "\n" + r.textarea.value.trim();
+      }).join("\n\n") + "\n";
+    download("catatan-wali-kelas.txt", text);
+    toast("Berkas catatan-wali-kelas.txt diunduh.");
+  });
+
+  /* ================= ALAT 2: ABSENSI ================= */
+  var modeKodeBtn = $("modeKodeBtn"), modeManualBtn = $("modeManualBtn");
+  function setMode(manual){
+    modeKodeBtn.setAttribute("aria-pressed", manual ? "false" : "true");
+    modeManualBtn.setAttribute("aria-pressed", manual ? "true" : "false");
+    $("modeKode").hidden = manual;
+    $("modeManual").hidden = !manual;
+    showAlert($("absensiAlert"), "");
+  }
+  modeKodeBtn.addEventListener("click", function(){ setMode(false); });
+  modeManualBtn.addEventListener("click", function(){ setMode(true); });
+
+  function parseKode(text){
+    var rows = [], byKey = {}, errors = [];
+    text.split(/\r?\n/).forEach(function(rawLine, lineNo){
+      var line = rawLine.trim();
+      if (!line) return;
+      var tokens = line.replace(/[,;\t]+/g, " ").split(/\s+/).filter(Boolean);
+      /* Nama samaran generik "Siswa A" / "Murid S": huruf tunggalnya bagian
+         nama, bukan kode kehadiran. */
+      var forcedName = null;
+      if (tokens.length > 2 && /^(siswa|murid)$/i.test(tokens[0]) && /^[A-Z]:?$/i.test(tokens[1])){
+        forcedName = tokens[0] + " " + tokens[1].replace(":", "").toUpperCase();
+        tokens = tokens.slice(2);
+      }
+      var codes = [];
+      while (tokens.length > 0){
+        var lastTok = tokens[tokens.length - 1].replace(/:$/, "");
+        if (/^[HSIA]$/i.test(lastTok)){
+          codes.unshift(lastTok.toUpperCase());
+          tokens.pop();
+        } else if (/^[HSIA]{2,}$/i.test(lastTok) && tokens.length > 1){
+          codes = lastTok.toUpperCase().split("").concat(codes);
+          tokens.pop();
+        } else break;
+      }
+      var name = forcedName || tokens.join(" ").replace(/[:\-–]+$/, "").trim();
+      if (!name || codes.length === 0){
+        errors.push("Baris " + (lineNo + 1) + ": \"" + line + "\"");
+        return;
+      }
+      var key = name.toLowerCase();
+      if (!byKey[key]){
+        byKey[key] = {name: name, hadir: 0, sakit: 0, izin: 0, alfa: 0};
+        rows.push(byKey[key]);
+      }
+      codes.forEach(function(cd){
+        if (cd === "H") byKey[key].hadir++;
+        else if (cd === "S") byKey[key].sakit++;
+        else if (cd === "I") byKey[key].izin++;
+        else if (cd === "A") byKey[key].alfa++;
+      });
+    });
+    return {rows: rows, errors: errors};
+  }
+
+  var manualRowEls = [];
+  function addManualRow(name, sakit, izin, alfa){
+    var row = document.createElement("div");
+    row.className = "manual-row";
+    function field(labelText, input){
+      var wrap = document.createElement("div");
+      var lab = document.createElement("label");
+      lab.textContent = labelText;
+      wrap.appendChild(lab); wrap.appendChild(input);
+      return wrap;
+    }
+    var nameInput = document.createElement("input");
+    nameInput.type = "text"; nameInput.placeholder = "Nama siswa";
+    nameInput.value = name || "";
+    function numInput(val){
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.inputMode = "numeric";
+      inp.value = (val === undefined || val === null) ? "" : val;
+      inp.placeholder = "0";
+      return inp;
+    }
+    var sIn = numInput(sakit), iIn = numInput(izin), aIn = numInput(alfa);
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "icon-btn";
+    del.textContent = "×";
+    del.setAttribute("aria-label", "Hapus baris siswa");
+    var entry = {row: row, name: nameInput, sakit: sIn, izin: iIn, alfa: aIn};
+    del.addEventListener("click", function(){
+      row.remove();
+      manualRowEls = manualRowEls.filter(function(e){ return e !== entry; });
+    });
+    row.appendChild(field("Nama siswa", nameInput));
+    row.appendChild(field("Sakit", sIn));
+    row.appendChild(field("Izin", iIn));
+    row.appendChild(field("Alfa", aIn));
+    row.appendChild(del);
+    $("manualRows").appendChild(row);
+    manualRowEls.push(entry);
+    return entry;
+  }
+  addManualRow("Siswa A", "", "", "");
+  addManualRow("Siswa B", "", "", "");
+  addManualRow("Siswa C", "", "", "");
+  $("addRowBtn").addEventListener("click", function(){
+    var e = addManualRow("", "", "", "");
+    e.name.focus();
+  });
+  $("importNamesBtn").addEventListener("click", function(){
+    var names = parseNames();
+    if (names.length === 0){
+      showAlert($("absensiAlert"), "Belum ada nama di tab Catatan Wali Kelas. Isi daftar nama di sana dulu, atau ketik nama langsung di baris manual.");
+      return;
+    }
+    showAlert($("absensiAlert"), "");
+    $("manualRows").innerHTML = "";
+    manualRowEls = [];
+    names.forEach(function(n){ addManualRow(n, "", "", ""); });
+    toast(names.length + " nama diambil dari tab Catatan Wali Kelas.");
+  });
+
+  var lastRekap = [];
+
+  function renderRekap(rows){
+    lastRekap = rows;
+    var tot = {hadir:0, sakit:0, izin:0, alfa:0, total:0, hadirKnown:true};
+    rows.forEach(function(r){
+      r.total = (r.hadir === null ? 0 : r.hadir) + r.sakit + r.izin + r.alfa;
+      r.persen = (r.hadir !== null && r.total > 0) ? (r.hadir / r.total * 100) : null;
+      if (r.hadir === null) tot.hadirKnown = false; else tot.hadir += r.hadir;
+      tot.sakit += r.sakit; tot.izin += r.izin; tot.alfa += r.alfa; tot.total += r.total;
+    });
+    var persenKelas = (tot.hadirKnown && tot.total > 0) ? (tot.hadir / tot.total * 100) : null;
+
+    var stats = [
+      {v: rows.length, k: "Siswa"},
+      {v: tot.sakit, k: "Total Sakit"},
+      {v: tot.izin, k: "Total Izin"},
+      {v: tot.alfa, k: "Total Alfa"}
+    ];
+    if (persenKelas !== null){
+      stats.push({v: persenKelas.toFixed(1).replace(".", ",") + "%", k: "Kehadiran kelas"});
+    }
+    $("rekapStats").innerHTML = stats.map(function(s){
+      return '<div class="stat"><div class="v">' + esc(s.v) + '</div><div class="k">' + esc(s.k) + "</div></div>";
+    }).join("");
+    $("rekapStats").style.gridTemplateColumns = "";
+
+    var html = "<table><thead><tr>" +
+      '<th>No</th><th class="nama">Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alfa</th><th>Total tercatat</th><th>% Hadir</th>' +
+      "</tr></thead><tbody>";
+    rows.forEach(function(r, i){
+      html += "<tr>" +
+        '<td data-label="No">' + (i + 1) + "</td>" +
+        '<td class="nama" data-label="">' + esc(r.name) + "</td>" +
+        '<td data-label="Hadir">' + (r.hadir === null ? "—" : r.hadir) + "</td>" +
+        '<td data-label="Sakit">' + r.sakit + "</td>" +
+        '<td data-label="Izin">' + r.izin + "</td>" +
+        '<td data-label="Alfa">' + r.alfa + "</td>" +
+        '<td data-label="Total tercatat">' + r.total + "</td>" +
+        '<td data-label="% Hadir">' + (r.persen === null ? "—" : r.persen.toFixed(1).replace(".", ",") + "%") + "</td>" +
+        "</tr>";
+    });
+    html += "</tbody><tfoot><tr>" +
+      '<td data-label=""></td><td class="nama" data-label="">Total kelas</td>' +
+      '<td data-label="Hadir">' + (tot.hadirKnown ? tot.hadir : "—") + "</td>" +
+      '<td data-label="Sakit">' + tot.sakit + "</td>" +
+      '<td data-label="Izin">' + tot.izin + "</td>" +
+      '<td data-label="Alfa">' + tot.alfa + "</td>" +
+      '<td data-label="Total tercatat">' + tot.total + "</td>" +
+      '<td data-label="% Hadir">' + (persenKelas === null ? "—" : persenKelas.toFixed(1).replace(".", ",") + "%") + "</td>" +
+      "</tr></tfoot></table>";
+    $("rekapTableWrap").innerHTML = html;
+    $("rekapCard").hidden = false;
+  }
+
+  $("hitungKodeBtn").addEventListener("click", function(){
+    var text = $("absensiInput").value;
+    if (!text.trim()){
+      showAlert($("absensiAlert"), "Data absensi masih kosong. Tempel data kehadiran dulu — atau klik <b>Isi contoh</b> untuk mencoba formatnya.");
+      $("absensiInput").focus();
+      return;
+    }
+    var parsed = parseKode(text);
+    if (parsed.rows.length === 0){
+      showAlert($("absensiAlert"),
+        "Format belum terbaca. Setiap baris harus berisi nama diikuti kode H, S, I, atau A. Baris bermasalah:<ul><li>" +
+        parsed.errors.map(esc).join("</li><li>") + "</li></ul>");
+      return;
+    }
+    if (parsed.errors.length > 0){
+      showAlert($("absensiAlert"),
+        "Sebagian baris dilewati karena formatnya tidak terbaca:<ul><li>" +
+        parsed.errors.map(esc).join("</li><li>") + "</li></ul>");
+    } else {
+      showAlert($("absensiAlert"), "");
+    }
+    renderRekap(parsed.rows);
+    toast("Rekap selesai untuk " + parsed.rows.length + " siswa.");
+    $("rekapCard").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  $("hitungManualBtn").addEventListener("click", function(){
+    var totalHariRaw = $("totalHariInput").value.trim();
+    var totalHari = totalHariRaw === "" ? null : parseInt(totalHariRaw, 10);
+    if (totalHari !== null && (isNaN(totalHari) || totalHari < 0)){
+      showAlert($("absensiAlert"), "Jumlah hari efektif harus berupa angka 0 atau lebih.");
+      return;
+    }
+    var rows = [], errors = [];
+    manualRowEls.forEach(function(e, i){
+      var name = e.name.value.trim();
+      var s = e.sakit.value.trim(), iz = e.izin.value.trim(), a = e.alfa.value.trim();
+      if (!name && s === "" && iz === "" && a === "") return;
+      if (!name){ errors.push("Baris " + (i + 1) + ": nama siswa belum diisi."); return; }
+      var sv = s === "" ? 0 : parseInt(s, 10);
+      var iv = iz === "" ? 0 : parseInt(iz, 10);
+      var av = a === "" ? 0 : parseInt(a, 10);
+      if ([sv, iv, av].some(function(v){ return isNaN(v) || v < 0; })){
+        errors.push(name + ": angka Sakit, Izin, dan Alfa harus 0 atau lebih.");
+        return;
+      }
+      var hadir = null;
+      if (totalHari !== null){
+        hadir = totalHari - sv - iv - av;
+        if (hadir < 0){
+          errors.push(name + ": Sakit + Izin + Alfa (" + (sv + iv + av) + ") melebihi jumlah hari efektif (" + totalHari + ").");
+          return;
+        }
+      }
+      rows.push({name: name, hadir: hadir, sakit: sv, izin: iv, alfa: av});
+    });
+    if (errors.length > 0){
+      showAlert($("absensiAlert"), errors.map(esc).join("<br>"));
+      return;
+    }
+    if (rows.length === 0){
+      showAlert($("absensiAlert"), "Belum ada data siswa. Isi nama dan hitungan Sakit, Izin, Alfa dulu.");
+      return;
+    }
+    showAlert($("absensiAlert"), "");
+    renderRekap(rows);
+    toast("Rekap selesai untuk " + rows.length + " siswa.");
+    $("rekapCard").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  $("exampleAbsensiBtn").addEventListener("click", function(){
+    $("absensiInput").value =
+      "Siswa A H H S H I H H H H H\n" +
+      "Siswa B H,H,H,A,H,H,H,H,H,H\n" +
+      "Siswa C: H H H H H S H H H H\n" +
+      "Siswa D H I H H A H H S H H\n" +
+      "Siswa E H H H H H H H H H H";
+    $("hitungKodeBtn").click();
+  });
+  $("clearAbsensiBtn").addEventListener("click", function(){
+    $("absensiInput").value = "";
+    $("rekapCard").hidden = true;
+    lastRekap = [];
+    showAlert($("absensiAlert"), "");
+  });
+
+  $("copyTableBtn").addEventListener("click", function(){
+    if (!lastRekap.length) return;
+    var lines = ["No\tNama\tHadir\tSakit\tIzin\tAlfa\tTotal tercatat\t% Hadir"];
+    lastRekap.forEach(function(r, i){
+      lines.push([
+        i + 1, r.name,
+        r.hadir === null ? "" : r.hadir,
+        r.sakit, r.izin, r.alfa, r.total,
+        r.persen === null ? "" : r.persen.toFixed(1).replace(".", ",") + "%"
+      ].join("\t"));
+    });
+    copyText(lines.join("\n"), "Tabel rekap tersalin — tempel ke Excel atau spreadsheet.");
+  });
+  $("downloadCsvBtn").addEventListener("click", function(){
+    if (!lastRekap.length) return;
+    function q(v){
+      v = String(v);
+      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    var lines = ["No,Nama,Hadir,Sakit,Izin,Alfa,Total tercatat,% Hadir"];
+    lastRekap.forEach(function(r, i){
+      lines.push([
+        i + 1, q(r.name),
+        r.hadir === null ? "" : r.hadir,
+        r.sakit, r.izin, r.alfa, r.total,
+        r.persen === null ? "" : r.persen.toFixed(1) + "%"
+      ].join(","));
+    });
+    download("rekap-absensi.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+    toast("Berkas rekap-absensi.csv diunduh.");
+  });
+})();
+</script>
+</body>
+</html>
