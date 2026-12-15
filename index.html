@@ -230,7 +230,7 @@
     <p class="sub">Dua alat praktis untuk guru SD: membuat catatan wali kelas pola apresiasi–saran–harapan untuk satu kelas sekaligus, dan merekap kehadiran Sakit, Izin, dan Alfa siap salin ke e-Rapor atau Excel.</p>
     <div class="privacy">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0b45a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-      <p><strong>Privasi aman:</strong> semua proses berjalan lokal di browser ini. Nama dan data siswa tidak dikirim ke mana pun dan tidak disimpan — data hilang saat halaman ditutup, jadi salin hasilnya sebelum berpindah halaman.</p>
+      <p><strong>Privasi aman:</strong> semua proses berjalan lokal di browser ini. Nama dan data siswa tidak dikirim ke mana pun dan tidak disimpan — data tersimpan otomatis hanya di browser ini dan bisa dicadangkan sebagai JSON.</p>
     </div>
   </header>
 
@@ -264,7 +264,7 @@
 
     <div class="card">
       <h2>1. Daftar siswa</h2>
-      <label class="field" for="namesInput">Nama siswa <span class="field-note">(satu nama per baris, boleh tempel dari Excel)</span></label>
+      <label class="field" for="namesInput">Nama siswa <span class="field-note">(satu nama per baris; tempel dari Excel/CSV juga bisa, kolom nama diambil otomatis)</span></label>
       <textarea id="namesInput" rows="7" placeholder="Siswa A&#10;Siswa B&#10;Siswa C"></textarea>
       <div class="grid-2 mt">
         <div>
@@ -307,11 +307,27 @@
           <select id="defHadir"></select>
         </div>
       </div>
+      <div class="grid-2 mt">
+        <div>
+          <label class="field" for="defNada">Nada catatan</label>
+          <select id="defNada">
+            <option value="hangat" selected>Hangat</option>
+            <option value="formal">Formal</option>
+            <option value="memotivasi">Memotivasi</option>
+          </select>
+        </div>
+        <div>
+          <label class="field">Anti-duplikasi frasa</label>
+          <p class="hint" style="margin:0">Aktif: tiap siswa dijamin redaksi apresiasi, saran, dan harapan yang berbeda dari siswa lain selama bank kalimat mencukupi.</p>
+        </div>
+      </div>
 
       <div class="btn-row">
         <button class="btn primary" id="prepareBtn" type="button">Siapkan daftar siswa</button>
         <button class="btn" id="exampleNamesBtn" type="button">Isi contoh</button>
         <button class="btn" id="clearNamesBtn" type="button">Kosongkan</button>
+        <label class="btn" for="rosterFile" style="cursor:pointer">Impor roster CSV/Excel</label>
+        <input type="file" id="rosterFile" accept=".csv,.txt,.tsv" hidden>
         <span class="spacer"></span>
         <span class="count-note" id="nameCount" aria-live="polite">0 siswa terdeteksi</span>
       </div>
@@ -343,6 +359,7 @@
       <div class="btn-row">
         <button class="btn primary" id="copyAllBtn" type="button">Salin semua catatan</button>
         <button class="btn" id="downloadNotesBtn" type="button">Unduh .txt</button>
+        <button class="btn accent" id="bridgeNotesBtn" type="button">Kirim Rekap Absensi &amp; Catatan ke e-Rapor</button>
         <span class="spacer"></span>
         <span class="count-note" id="resultsCount"></span>
       </div>
@@ -414,11 +431,42 @@ Siswa C: H H H H H S H H H H</div>
       <div class="btn-row">
         <button class="btn primary" id="copyTableBtn" type="button">Salin tabel</button>
         <button class="btn" id="downloadCsvBtn" type="button">Unduh CSV</button>
+        <button class="btn accent" id="bridgeRekapBtn" type="button">Kirim Rekap Absensi &amp; Catatan ke e-Rapor</button>
+        <button class="btn" id="bridgeJsonBtn" type="button">Unduh JSON jembatan</button>
+        <button class="btn" id="bridgeCsvBtn" type="button">Unduh CSV jembatan</button>
         <span class="spacer"></span>
         <span class="count-note">Siap tempel ke Excel / spreadsheet</span>
       </div>
     </div>
   </section>
+
+  <section class="card" id="matriksCard">
+      <h2>Matriks Absensi Bulanan &amp; Total Semester</h2>
+      <p class="hint">Tambahkan data per bulan dari kode harian (format sama seperti Rekap Absensi). Matriks menghitung total semester, persen hadir, dan menandai siswa rawan absen (hadir di bawah 90% atau Alfa 3 kali atau lebih).</p>
+      <div class="grid-2 mt">
+        <div><label class="field" for="matriksBulan">Bulan</label>
+          <select id="matriksBulan"><option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option><option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option>Desember</option></select></div>
+        <div><label class="field">&nbsp;</label><button class="btn" id="matriksDariRekapBtn" type="button" style="width:100%">Pakai data kode absensi di atas</button></div>
+      </div>
+      <label class="field mt" for="matriksInput">Kode kehadiran bulan ini</label>
+      <textarea id="matriksInput" rows="5" placeholder="Siswa A H H S H I H&#10;Siswa B H H H A H H"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="matriksTambahBtn" type="button">Tambah / perbarui bulan</button>
+        <button class="btn" id="matriksResetBtn" type="button">Reset matriks</button>
+      </div>
+      <div id="matriksWrap" style="overflow-x:auto;margin-top:12px"></div>
+    </section>
+
+    <section class="card" id="cadanganCard">
+      <h2>Cadangan Data</h2>
+      <p class="hint">Ekspor seluruh isian halaman ini (daftar siswa, pengaturan, absensi, matriks) sebagai JSON berversi, atau impor kembali di perangkat lain. Data juga tersimpan otomatis di browser ini.</p>
+      <div class="btn-row">
+        <button class="btn primary" id="exportJsonBtn" type="button">Ekspor JSON cadangan</button>
+        <label class="btn" for="importJsonFile" style="cursor:pointer">Impor JSON cadangan</label>
+        <input type="file" id="importJsonFile" accept=".json,application/json" hidden>
+        <button class="btn" id="resetAllBtn" type="button">Reset semua data</button>
+      </div>
+    </section>
 
   <p class="footer">Dibuat untuk membantu guru SD. Periksa kembali nama, angka, dan kalimatnya sebelum dimasukkan ke e-Rapor.</p>
 </div>
@@ -630,9 +678,22 @@ Siswa C: H H H H H S H H H H</div>
   $("defHadir").value = "hadir-penuh";
 
   function parseNames(){
-    return $("namesInput").value.split(/\r?\n/)
-      .map(function(s){ return s.trim().replace(/\s+/g, " "); })
-      .filter(function(s){ return s.length > 0; });
+    var out = [], seen = {};
+    $("namesInput").value.split(/\r?\n/).forEach(function(line){
+      var cells = line.split(/[\t;,]/).map(function(c){ return c.trim().replace(/^"|"$/g, ""); }).filter(Boolean);
+      if (!cells.length) return;
+      var name = null;
+      for (var i = 0; i < cells.length; i++){
+        var c = cells[i];
+        if (/^(no|nomor|nis|nisn|nama( siswa)?|kelas|l\/p|jenis kelamin)$/i.test(c)) { name = null; break; }
+        if (/^\d+$/.test(c)) continue;
+        if (/^[LP]$/i.test(c)) continue;
+        name = c.replace(/\s+/g, " ");
+        break;
+      }
+      if (name && !seen[name.toLowerCase()]){ seen[name.toLowerCase()] = 1; out.push(name); }
+    });
+    return out;
   }
   function updateNameCount(){
     var n = parseNames().length;
@@ -725,6 +786,7 @@ Siswa C: H H H H H S H H H H</div>
     toast("Pengaturan bawaan diterapkan ke semua siswa.");
   });
   $("clearNamesBtn").addEventListener("click", function(){
+    if ($("namesInput").value.trim() && !confirm("Kosongkan daftar nama dan hasil catatan?")) return;
     $("namesInput").value = "";
     updateNameCount();
     $("configCard").hidden = true;
@@ -795,6 +857,15 @@ Siswa C: H H H H H S H H H H</div>
     showAlert($("catatanAlert"), "");
 
     var pick = makePicker();
+    var usedPhrases = {};
+    function pickUnique(key, arr){
+      for (var tries = 0; tries < arr.length; tries++){
+        var v = pick(key, arr);
+        if (!usedPhrases[key + "|" + v]){ usedPhrases[key + "|" + v] = 1; return v; }
+      }
+      return pick(key, arr);
+    }
+    var nada = $("defNada") ? $("defNada").value : "hangat";
     var kelas = $("kelasSelect").value;
     var lanjut = lanjutText();
     var katLabel = {};
@@ -805,12 +876,19 @@ Siswa C: H H H H H S H H H H</div>
     lastResults = [];
 
     studentCards.forEach(function(c, i){
-      var apresiasi = pick("apr-" + c.kategori.value, APRESIASI[c.kategori.value])
+      var apresiasi = pickUnique("apr-" + c.kategori.value, APRESIASI[c.kategori.value])
         .replace("{nama}", c.name).replace("{kelas}", kelas).replace("{kuat}", c.kuat.value);
-      var saran = pick("saran", SARAN_MAPEL).replace("{lemah}", c.lemah.value) +
-        "; " + pick("hadir-" + c.hadir.value, SARAN_HADIR[c.hadir.value]) + ".";
-      var harapan = pick("harapan", HARAPAN).replace("{lanjut}", lanjut);
+      var saran = pickUnique("saran", SARAN_MAPEL).replace("{lemah}", c.lemah.value) +
+        "; " + pickUnique("hadir-" + c.hadir.value, SARAN_HADIR[c.hadir.value]) + ".";
+      var harapan = pickUnique("harapan", HARAPAN).replace("{lanjut}", lanjut);
       var note = apresiasi + " " + saran + " " + harapan;
+      if (nada === "formal"){
+        note = note.replace(/Ananda/g, "Peserta didik").replace(/semoga/gi, "diharapkan");
+      } else if (nada === "memotivasi"){
+        note += " Tetap semangat, Ananda pasti bisa meraih yang terbaik!";
+      } else {
+        note = note.replace(/^Ananda/, "Dengan bangga, Ananda");
+      }
 
       var card = document.createElement("div");
       card.className = "result-card";
@@ -959,6 +1037,7 @@ Siswa C: H H H H H S H H H H</div>
     del.setAttribute("aria-label", "Hapus baris siswa");
     var entry = {row: row, name: nameInput, sakit: sIn, izin: iIn, alfa: aIn};
     del.addEventListener("click", function(){
+      if (nameInput.value.trim() && !confirm("Hapus baris " + nameInput.value.trim() + "?")) return;
       row.remove();
       manualRowEls = manualRowEls.filter(function(e){ return e !== entry; });
     });
@@ -1126,6 +1205,7 @@ Siswa C: H H H H H S H H H H</div>
     $("hitungKodeBtn").click();
   });
   $("clearAbsensiBtn").addEventListener("click", function(){
+    if ($("absensiInput").value.trim() && !confirm("Kosongkan data absensi dan hasil rekap?")) return;
     $("absensiInput").value = "";
     $("rekapCard").hidden = true;
     lastRekap = [];
@@ -1163,6 +1243,172 @@ Siswa C: H H H H H S H H H H</div>
     download("rekap-absensi.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
     toast("Berkas rekap-absensi.csv diunduh.");
   });
+  /* ================= WAH: roster, matriks, jembatan, cadangan ================= */
+  var matriks = {}; /* bulan -> [{name,hadir,sakit,izin,alfa}] */
+  var BULAN_URUT = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+  $("rosterFile").addEventListener("change", function(ev){
+    var f = ev.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      $("namesInput").value = String(rd.result || "");
+      updateNameCount(); simpanOtomatis(true);
+      toast("Roster terimpor: " + parseNames().length + " siswa terdeteksi.");
+    };
+    rd.readAsText(f); ev.target.value = "";
+  });
+
+  function renderMatriks(){
+    var months = BULAN_URUT.filter(function(m){ return matriks[m] && matriks[m].length; });
+    if (!months.length){ $("matriksWrap").innerHTML = '<p class="hint">Belum ada data bulanan.</p>'; return; }
+    var per = {}, order = [];
+    months.forEach(function(m){
+      matriks[m].forEach(function(r){
+        var k = r.name.toLowerCase();
+        if (!per[k]){ per[k] = {name:r.name, bulan:{}, hadir:0, sakit:0, izin:0, alfa:0}; order.push(k); }
+        per[k].bulan[m] = r;
+        per[k].hadir += r.hadir || 0; per[k].sakit += r.sakit; per[k].izin += r.izin; per[k].alfa += r.alfa;
+      });
+    });
+    var html = "<table><thead><tr><th>No</th><th class='nama'>Nama</th>" +
+      months.map(function(m){ return "<th>" + m.slice(0,3) + " S/I/A</th>"; }).join("") +
+      "<th>Total S</th><th>Total I</th><th>Total A</th><th>% Hadir</th><th>Status</th></tr></thead><tbody>";
+    order.forEach(function(k, i){
+      var r = per[k], tot = r.hadir + r.sakit + r.izin + r.alfa;
+      var persen = tot ? r.hadir / tot * 100 : 100;
+      var rawan = persen < 90 || r.alfa >= 3;
+      html += "<tr" + (rawan ? " style='background:var(--danger-soft)'" : "") + "><td>" + (i+1) + "</td><td class='nama'>" + esc(r.name) + "</td>" +
+        months.map(function(m){ var b = r.bulan[m]; return "<td>" + (b ? b.sakit + "/" + b.izin + "/" + b.alfa : "—") + "</td>"; }).join("") +
+        "<td>" + r.sakit + "</td><td>" + r.izin + "</td><td>" + r.alfa + "</td><td>" +
+        persen.toFixed(1).replace(".", ",") + "%</td><td>" + (rawan ? "⚠️ Rawan absen" : "Aman") + "</td></tr>";
+    });
+    $("matriksWrap").innerHTML = html + "</tbody></table>";
+  }
+  $("matriksTambahBtn").addEventListener("click", function(){
+    var parsed = parseKode($("matriksInput").value);
+    if (!parsed.rows.length){ toast("Data bulan ini belum terbaca, periksa format kodenya."); return; }
+    matriks[$("matriksBulan").value] = parsed.rows;
+    renderMatriks(); simpanOtomatis(true);
+    toast("Matriks " + $("matriksBulan").value + " tersimpan (" + parsed.rows.length + " siswa).");
+  });
+  $("matriksDariRekapBtn").addEventListener("click", function(){
+    $("matriksInput").value = $("absensiInput").value;
+    toast("Data kode absensi disalin ke matriks, klik Tambah / perbarui bulan.");
+  });
+  $("matriksResetBtn").addEventListener("click", function(){
+    if (!confirm("Reset seluruh matriks absensi bulanan?")) return;
+    matriks = {}; renderMatriks(); simpanOtomatis(true); toast("Matriks direset.");
+  });
+  renderMatriks();
+
+  function payloadJembatan(){
+    var byName = {}, order = [];
+    function slot(nama){
+      var k = nama.toLowerCase();
+      if (!byName[k]){ byName[k] = {nama:nama, sakit:0, izin:0, alfa:0, catatan:""}; order.push(k); }
+      return byName[k];
+    }
+    lastRekap.forEach(function(r){ var s = slot(r.name); s.sakit = r.sakit; s.izin = r.izin; s.alfa = r.alfa; });
+    lastResults.forEach(function(r){ slot(r.name).catatan = r.textarea.value.trim(); });
+    return {siswa: order.map(function(k){ return byName[k]; })};
+  }
+  function kirimKeERapor(){
+    var payload = payloadJembatan();
+    if (!payload.siswa.length){ toast("Belum ada rekap/catatan. Buat catatan atau hitung rekap dulu."); return; }
+    try { localStorage.setItem("satset-bridge-wali-v1", JSON.stringify(payload)); }
+    catch(e){ toast("Gagal menyimpan jembatan: penyimpanan browser penuh."); return; }
+    toast("Terkirim ke e-Rapor: " + payload.siswa.length + " siswa. Buka e-Rapor lalu impor dari jembatan wali.");
+  }
+  $("bridgeNotesBtn").addEventListener("click", kirimKeERapor);
+  $("bridgeRekapBtn").addEventListener("click", kirimKeERapor);
+  $("bridgeJsonBtn").addEventListener("click", function(){
+    download("jembatan-wali-erapor.json", JSON.stringify(payloadJembatan(), null, 2), "application/json;charset=utf-8");
+    toast("JSON jembatan diunduh.");
+  });
+  $("bridgeCsvBtn").addEventListener("click", function(){
+    function q(v){ v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var lines = ["nama,sakit,izin,alfa,catatan"];
+    payloadJembatan().siswa.forEach(function(s){
+      lines.push([q(s.nama), s.sakit, s.izin, s.alfa, q(s.catatan)].join(","));
+    });
+    download("jembatan-wali-erapor.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+    toast("CSV jembatan diunduh.");
+  });
+
+  function kumpulState(){
+    return {
+      schemaVersion: 1,
+      namesInput: $("namesInput").value,
+      kelas: $("kelasSelect").value, semester: $("semesterSelect").value,
+      defKategori: $("defKategori").value, defKuat: $("defKuat").value,
+      defLemah: $("defLemah").value, defHadir: $("defHadir").value,
+      defNada: $("defNada").value,
+      absensiInput: $("absensiInput").value,
+      totalHari: $("totalHariInput").value,
+      manual: manualRowEls.map(function(e){
+        return {name:e.name.value, sakit:e.sakit.value, izin:e.izin.value, alfa:e.alfa.value};
+      }),
+      matriks: matriks
+    };
+  }
+  function terapkanState(st){
+    if (!st || st.schemaVersion !== 1) return false;
+    $("namesInput").value = st.namesInput || "";
+    $("kelasSelect").value = st.kelas || "4";
+    $("semesterSelect").value = st.semester || "1";
+    $("defKategori").value = st.defKategori || "baik";
+    $("defKuat").value = st.defKuat || "Matematika";
+    $("defLemah").value = st.defLemah || "Bahasa Indonesia";
+    $("defHadir").value = st.defHadir || "hadir-penuh";
+    $("defNada").value = st.defNada || "hangat";
+    $("absensiInput").value = st.absensiInput || "";
+    $("totalHariInput").value = st.totalHari || "";
+    if (Array.isArray(st.manual) && st.manual.length){
+      $("manualRows").innerHTML = ""; manualRowEls = [];
+      st.manual.forEach(function(m){ addManualRow(m.name, m.sakit, m.izin, m.alfa); });
+    }
+    matriks = st.matriks || {};
+    updateNameCount(); renderMatriks();
+    return true;
+  }
+  var simpanTimer = null;
+  function simpanOtomatis(beriToast){
+    clearTimeout(simpanTimer);
+    simpanTimer = setTimeout(function(){
+      try {
+        localStorage.setItem("satset-alat-guru-index-v1", JSON.stringify(kumpulState()));
+        if (beriToast) toast("Tersimpan otomatis di browser ini.");
+      } catch(e){ if (beriToast) toast("Penyimpanan browser penuh, ekspor JSON cadangan."); }
+    }, 400);
+  }
+  document.addEventListener("input", function(){ simpanOtomatis(false); });
+  document.addEventListener("change", function(){ simpanOtomatis(false); });
+  try {
+    var tersimpan = localStorage.getItem("satset-alat-guru-index-v1");
+    if (tersimpan && terapkanState(JSON.parse(tersimpan))) toast("Data sebelumnya dipulihkan dari browser ini.");
+  } catch(e){}
+
+  $("exportJsonBtn").addEventListener("click", function(){
+    download("cadangan-alat-bantu-guru.json", JSON.stringify(kumpulState(), null, 2), "application/json;charset=utf-8");
+    toast("JSON cadangan diunduh (schemaVersion 1).");
+  });
+  $("importJsonFile").addEventListener("change", function(ev){
+    var f = ev.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      try {
+        if (!terapkanState(JSON.parse(String(rd.result)))){ toast("Berkas bukan cadangan versi yang dikenal."); return; }
+        simpanOtomatis(true); toast("Cadangan terimpor.");
+      } catch(e){ toast("Berkas JSON tidak terbaca."); }
+    };
+    rd.readAsText(f); ev.target.value = "";
+  });
+  $("resetAllBtn").addEventListener("click", function(){
+    if (!confirm("Reset SEMUA data halaman ini? Ekspor JSON dulu bila masih dibutuhkan.")) return;
+    try { localStorage.removeItem("satset-alat-guru-index-v1"); } catch(e){}
+    location.reload();
+  });
+
 })();
 </script>
 </body>
