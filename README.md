@@ -16,6 +16,9 @@ Alat bantu gratis untuk guru Sekolah Dasar di Indonesia: membuat catatan wali ke
 - Menghitung total Hadir, Sakit, Izin, Alfa, dan persentase kehadiran tiap siswa beserta total kelas.
 - Tabel hasil siap disalin ke Excel atau e-Rapor, dan bisa diunduh sebagai CSV.
 
+### 3. e-Rapor SD Sat Set ASN
+- Berkas `e-rapor.html`: nilai per Tujuan Pembelajaran (TP) + SAS, nilai akhir berbobot, deskripsi capaian otomatis dari TP terbaik dan TP di bawah KKTP, leger berperingkat, unduh CSV, cetak/PDF. Semua lokal di browser.
+
 ## Cara memakai
 
 1. Unduh berkas `index.html` dari repo ini.
