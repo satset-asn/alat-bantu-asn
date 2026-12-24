@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Jurnal Mengajar — SD Sat Set ASN</title>
+<title>Jurnal Mengajar — Sat Set ASN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -82,9 +82,9 @@ td input{padding:7px 8px;text-align:center;min-height:40px}.below{color:var(--da
 <body>
 <div class="wrap">
 <header class="hero">
-<a class="back" href="index.html">← Alat Bantu Guru SD</a>
+<a class="back" href="index.html">← Alat Bantu ASN</a>
 <h1>Jurnal mengajar, <span class="hl">rapi dari jadwal sampai rekap.</span></h1>
-<p class="sub">SD Sat Set ASN — jadwal mingguan, tab Hari Ini, jurnal terstruktur dengan absensi per jam pelajaran, nilai berbobot, rekap kelas, dan dashboard supervisi. Semua lokal di browser ini.</p>
+<p class="sub">Sat Set ASN — jadwal mingguan, tab Hari Ini, jurnal terstruktur dengan absensi per jam pelajaran, nilai berbobot, rekap kelas, dan dashboard supervisi. Semua lokal di browser ini.</p>
 <div class="privacy"><p><strong>Data tidak dikirim ke server.</strong> Tersimpan di localStorage perangkat ini. Kunci PIN bila diaktifkan hanya kunci tampilan lokal, <strong>bukan keamanan server</strong> — jangan andalkan untuk data sangat sensitif, dan rajin ekspor JSON sebagai cadangan.</p></div>
 </header>
 
@@ -210,7 +210,7 @@ td input{padding:7px 8px;text-align:center;min-height:40px}.below{color:var(--da
 <span class="spacer"></span><button class="btn danger" id="resetData">Reset Semua Data</button></div></div>
 </section>
 
-<p class="footer">Jurnal Mengajar SD Sat Set ASN · bagian dari <a href="index.html">Alat Bantu Guru SD</a> · data lokal di browser</p>
+<p class="footer">Jurnal Mengajar Sat Set ASN · bagian dari <a href="index.html">Alat Bantu ASN</a> · data lokal di browser</p>
 </div>
 
 <div class="lock" id="lockScreen"><div class="card"><h2>Terkunci</h2><p class="hint">Masukkan PIN lokal. Kunci ini hanya kunci tampilan browser, bukan keamanan server.</p>
@@ -226,7 +226,7 @@ var KEY="jurnal-mengajar-sd-sat-set-asn-v1";
 var DAYS=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function seed(){return{
- settings:{school:"SD Sat Set ASN",teacher:"",kelas:"4",semester:"Ganjil",ta:"2026/2027",kepsek:"",kkm:75,weights:{tugas:20,uh:30,pts:20,pas:30},pin:""},
+ settings:{school:"Sat Set ASN",teacher:"",kelas:"4",semester:"Ganjil",ta:"2026/2027",kepsek:"",kkm:75,weights:{tugas:20,uh:30,pts:20,pas:30},pin:""},
  students:[{id:uid(),name:"Contoh Siswa Satu",wa:""},{id:uid(),name:"Contoh Siswa Dua",wa:""},{id:uid(),name:"Contoh Siswa Tiga",wa:""}],
  subjects:["Matematika","Bahasa Indonesia","IPAS","Pendidikan Pancasila","Bahasa Inggris","Seni Rupa"],
  schedule:DAYS.slice(0,5).reduce(function(a,d){a.push({id:uid(),day:d,jp:1,mapel:"Matematika",kelas:"4",start:"07:00",end:"07:35"});a.push({id:uid(),day:d,jp:2,mapel:"Bahasa Indonesia",kelas:"4",start:"07:35",end:"08:10"});return a},[]),
@@ -377,7 +377,7 @@ $("lockNow").addEventListener("click",function(){if(!S.settings.pin){toast("Atur
 $("unlockBtn").addEventListener("click",function(){if($("unlockPin").value===S.settings.pin){$("unlockPin").value="";$("lockScreen").classList.remove("show")}else toast("PIN salah")});
 function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
 function csvCell(v){v=String(v==null?"":v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-$("exportJson").addEventListener("click",function(){download("jurnal-mengajar-sd-sat-set-asn.json",JSON.stringify(S,null,2),"application/json")});
+$("exportJson").addEventListener("click",function(){download("jurnal-mengajar-sat-set-asn.json",JSON.stringify(S,null,2),"application/json")});
 $("importFile").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();
  r.onload=function(){try{var data=JSON.parse(r.result);if(!data.settings||!data.students)throw new Error("format");
   S=data;save();init();toast("Cadangan JSON diimpor")}catch(e){toast("Berkas JSON tidak valid")}};r.readAsText(f);this.value=""});
