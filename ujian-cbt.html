@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
-<title>Ujian CBT — SD Sat Set ASN</title>
+<title>Ujian CBT — Sat Set ASN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -56,8 +56,8 @@ table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{border-bottom:1
 @media print{body{background:#fff}.wrap{display:none}#printArea{display:block;color:#000;font-family:Georgia,serif;padding:24px}#printArea h1{font-size:20px;text-align:center}#printArea .pq{margin:14px 0;page-break-inside:avoid}#printArea img{max-width:420px}}
 </style></head><body><div class="wrap">
 <header class="hero">
-<a class="back" href="index.html">← Alat Bantu Guru SD</a>
-<h1>Ujian CBT <span class="hl">SD Sat Set ASN</span></h1>
+<a class="back" href="index.html">← Alat Bantu ASN</a>
+<h1>Ujian CBT <span class="hl">Sat Set ASN</span></h1>
 <p class="sub">Studio Guru untuk menyusun bank soal berbobot, token dan daftar peserta, lalu Mode Ujian siswa dengan acak soal, timer tahan refresh, navigator nomor, dan analisis butir — semua lokal di browser.</p>
 <div class="warn"><strong>Peringatan jujur:</strong> ini aplikasi statis satu berkas. Kunci jawaban tersimpan di browser perangkat ini dan secara teknis bisa dibaca orang yang paham. Cocok untuk latihan, kuis, dan penilaian kelas biasa — <strong>bukan untuk ujian berisiko tinggi</strong> seperti ujian akhir resmi.</div>
 </header>
@@ -200,7 +200,7 @@ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const q=S.que
 document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Hapus soal ini?")){S.questions=S.questions.filter(x=>x.id!==b.dataset.del);save();renderStudio()}})}
 $("exportPkg").onclick=()=>download("paket-ujian-"+S.settings.mapel.replace(/\s+/g,"-").toLowerCase()+".json",JSON.stringify({jenis:"paket-ujian-sd-sat-set-asn",settings:S.settings,questions:S.questions,participants:S.participants},null,2));
 $("importPkg").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const p=JSON.parse(t);if(!Array.isArray(p.questions))throw new Error("x");S.settings={...S.settings,...p.settings};S.questions=p.questions;S.participants=p.participants||[];S.session=null;save();bindSettings();renderStudio();alert("Paket terimpor: "+S.questions.length+" soal.")}catch(_){alert("Berkas paket tidak valid.")}})});
-$("printQ").onclick=()=>{const s=S.settings;$("printArea").innerHTML=`<h1>${esc(s.title)} — ${esc(s.mapel)} Kelas ${esc(s.kelas)}</h1><p style="text-align:center">SD Sat Set ASN · KKM ${s.kkm} · Durasi ${s.duration} menit</p>`+S.questions.map((q,i)=>`<div class="pq"><b>${i+1}. ${esc(q.q)}</b> (bobot ${q.weight})${q.img?`<br><img src="${q.img}">`:""}<br>${q.opts.map((o,j)=>LET[j]+". "+esc(o)).join("<br>")}</div>`).join("")+`<h2>Kunci jawaban</h2><p>${S.questions.map((q,i)=>(i+1)+". "+LET[q.key]).join(" &nbsp; ")}</p>`+(S.questions.some(q=>q.explain)?`<h2>Pembahasan</h2>`+S.questions.map((q,i)=>q.explain?`<p><b>${i+1}.</b> ${esc(q.explain)}</p>`:"").join(""):"");window.print()};
+$("printQ").onclick=()=>{const s=S.settings;$("printArea").innerHTML=`<h1>${esc(s.title)} — ${esc(s.mapel)} Kelas ${esc(s.kelas)}</h1><p style="text-align:center">Sat Set ASN · KKM ${s.kkm} · Durasi ${s.duration} menit</p>`+S.questions.map((q,i)=>`<div class="pq"><b>${i+1}. ${esc(q.q)}</b> (bobot ${q.weight})${q.img?`<br><img src="${q.img}">`:""}<br>${q.opts.map((o,j)=>LET[j]+". "+esc(o)).join("<br>")}</div>`).join("")+`<h2>Kunci jawaban</h2><p>${S.questions.map((q,i)=>(i+1)+". "+LET[q.key]).join(" &nbsp; ")}</p>`+(S.questions.some(q=>q.explain)?`<h2>Pembahasan</h2>`+S.questions.map((q,i)=>q.explain?`<p><b>${i+1}.</b> ${esc(q.explain)}</p>`:"").join(""):"");window.print()};
 $("resetAll").onclick=()=>{if(confirm("Reset SEMUA data CBT di browser ini?")){S=seed();save();bindSettings();clearForm();renderStudio()}};
 function renderResults(){const si=$("sessionInfo");
 si.innerHTML=S.session?`<p><span class="pill ragu">Sesi berjalan</span> ${esc(S.session.name)} (NIS ${esc(S.session.nis)}) · pindah tab ${S.session.violations}× ${S.session.locked?'· <b>TERKUNCI</b> <button class="btn" id="unlockBtn">Buka kunci</button>':""} <button class="btn danger" id="killSession">Batalkan sesi</button></p>`:"";
