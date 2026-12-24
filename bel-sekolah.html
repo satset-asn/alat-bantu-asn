@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bel Sekolah Otomatis — SD Sat Set ASN</title>
+<title>Bel Sekolah Otomatis — Sat Set ASN</title>
 <meta name="description" content="Bel sekolah otomatis: profil jadwal, kalender khusus, nada bel, pengumuman suara, jam layar penuh. Berjalan lokal di browser.">
 <style>
 :root{
@@ -96,9 +96,9 @@ footer{max-width:1080px;margin:auto;padding:0 16px 40px;color:var(--muted);font-
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <a class="back" href="index.html">&larr; Alat Bantu Guru SD</a>
+  <a class="back" href="index.html">&larr; Alat Bantu ASN</a>
   <h1>Bel Sekolah <span class="hl">Otomatis</span></h1>
-  <p>Jadwal bel per profil, kalender hari khusus, nada bel dan pengumuman suara untuk SD Sat Set ASN. Semua tersimpan lokal di browser perangkat ini.</p>
+  <p>Jadwal bel per profil, kalender hari khusus, nada bel dan pengumuman suara untuk Sat Set ASN. Semua tersimpan lokal di browser perangkat ini.</p>
 </div></header>
 
 <main>
@@ -230,7 +230,7 @@ footer{max-width:1080px;margin:auto;padding:0 16px 40px;color:var(--muted);font-
     </div>
   </section>
 </main>
-<footer>Bel Sekolah Otomatis — SD Sat Set ASN · bagian dari <a href="index.html">Alat Bantu Guru SD</a>. Data hanya di browser ini, tidak dikirim ke mana pun.</footer>
+<footer>Bel Sekolah Otomatis — Sat Set ASN · bagian dari <a href="index.html">Alat Bantu ASN</a>. Data hanya di browser ini, tidak dikirim ke mana pun.</footer>
 
 <div id="fs">
   <div class="time" id="fsClock">--:--</div>
@@ -494,7 +494,7 @@ $("btnLock").onclick=()=>{
 $("btnExport").onclick=()=>{
   const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="bel-sekolah-sd-sat-set-asn.json";a.click();URL.revokeObjectURL(a.href);};
+  a.download="bel-sekolah-sat-set-asn.json";a.click();URL.revokeObjectURL(a.href);};
 $("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{try{const data=JSON.parse(t);
     if(!data.profiles||!data.profiles.length)throw new Error("format");
