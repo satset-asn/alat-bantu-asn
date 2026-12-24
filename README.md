@@ -1,13 +1,13 @@
-# Alat Bantu Guru SD
+# Alat Bantu ASN
 
-Alat bantu gratis untuk guru Sekolah Dasar di Indonesia, enam alat dalam satu tempat: Catatan Wali Kelas, Rekap Absensi, e-Rapor, Jurnal Mengajar, Ujian CBT, dan Bel Sekolah. Tanpa instalasi, tanpa akun, semua proses berjalan lokal di browser — data siswa tidak pernah dikirim ke server mana pun. Buka langsung di https://satset-asn.github.io/alat-bantu-guru-sd/
+Alat bantu gratis untuk ASN di Indonesia, enam alat dalam satu tempat: Catatan Wali Kelas, Rekap Absensi, e-Rapor, Jurnal Mengajar, Ujian CBT, dan Bel Sekolah. Tanpa instalasi, tanpa akun, semua proses berjalan lokal di browser — data siswa tidak pernah dikirim ke server mana pun. Buka langsung di https://satset-asn.github.io/alat-bantu-asn/
 
 ## Fitur
 
 ### 1. Pembuat Catatan Wali Kelas
 - Masukkan daftar nama siswa, satu nama per baris.
 - Pilih kelas (1–6), semester, kategori capaian, mata pelajaran terkuat, mata pelajaran yang perlu ditingkatkan, dan catatan kehadiran tiap siswa.
-- Hasilnya catatan wali kelas khusus SD dengan pola **apresiasi – saran – harapan**, tiga kalimat per siswa.
+- Hasilnya catatan wali kelas dengan pola **apresiasi – saran – harapan**, tiga kalimat per siswa.
 - Redaksi kalimat bervariasi antar siswa walaupun kategorinya sama, dengan bank kalimat yang besar.
 - Tombol acak ulang variasi, salin per catatan, salin semua, dan unduh sebagai berkas `.txt`.
 
@@ -16,21 +16,21 @@ Alat bantu gratis untuk guru Sekolah Dasar di Indonesia, enam alat dalam satu te
 - Menghitung total Hadir, Sakit, Izin, Alfa, dan persentase kehadiran tiap siswa beserta total kelas.
 - Tabel hasil siap disalin ke Excel atau e-Rapor, dan bisa diunduh sebagai CSV.
 
-### 3. e-Rapor SD Sat Set ASN
+### 3. e-Rapor Sat Set ASN
 - Berkas `e-rapor.html`: nilai per Tujuan Pembelajaran (TP) + SAS, nilai akhir berbobot, deskripsi capaian otomatis dari TP terbaik dan TP di bawah KKTP, leger berperingkat, unduh CSV, cetak/PDF. Semua lokal di browser.
 
-### 4. Jurnal Mengajar SD Sat Set ASN
+### 4. Jurnal Mengajar Sat Set ASN
 - Berkas `jurnal-mengajar.html`: jurnal harian per jam pelajaran, absensi cepat H/S/I/A, nilai harian, refleksi, rekap bulanan, cetak/PDF, CSV, cadangan JSON. Lokal di browser.
 
-### 5. Ujian CBT SD Sat Set ASN
+### 5. Ujian CBT Sat Set ASN
 - Berkas `ujian-cbt.html`: bank soal pilihan ganda, impor soal teks, ujian ber-timer dengan acak soal dan opsi, nilai otomatis, pembahasan, analisis butir, riwayat hasil, CSV, cetak soal dan kunci. Lokal di browser.
 
-### 6. Bel Sekolah SD Sat Set ASN
+### 6. Bel Sekolah Sat Set ASN
 - Berkas `bel-sekolah.html`: jadwal bel per profil hari dan ujian, bel otomatis dari speaker perangkat, pengumuman suara bahasa Indonesia, kalender libur. Halaman harus tetap terbuka.
 
 ## Cara memakai
 
-1. Buka https://satset-asn.github.io/alat-bantu-guru-sd/ di browser apa pun, laptop atau HP.
+1. Buka https://satset-asn.github.io/alat-bantu-asn/ di browser apa pun, laptop atau HP.
 2. Pilih salah satu dari enam tab alat, isi datanya, lalu salin, unduh, atau cetak hasilnya.
 3. Rekap absensi dan catatan wali dari halaman utama bisa dikirim satu klik ke e-Rapor.
 
