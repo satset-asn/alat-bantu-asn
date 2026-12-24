@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>e-Rapor SD Sat Set ASN</title>
+<title>e-Rapor Sat Set ASN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -100,8 +100,8 @@ td input,td textarea{margin:0;padding:7px 9px;border-radius:9px}
 <body>
 <div class="wrap">
 <header class="hero">
-  <a class="back" href="index.html">← Alat Bantu Guru SD</a>
-  <h1>e-Rapor <span class="hl" id="judulSekolah">SD Sat Set ASN</span></h1>
+  <a class="back" href="index.html">← Alat Bantu ASN</a>
+  <h1>e-Rapor <span class="hl" id="judulSekolah">Sat Set ASN</span></h1>
   <p class="sub">Kurikulum Merdeka: nilai TP + SAS berbobot, deskripsi capaian otomatis, leger berperingkat, grafik distribusi, dan rapor A4 siap cetak massal.</p>
   <div class="privacy"><span>🔒</span><p><strong>Data hanya tersimpan lokal di browser ini</strong> (localStorage), tidak dikirim ke server mana pun. Ekspor JSON berkala untuk cadangan.</p></div>
 </header>
@@ -219,7 +219,7 @@ var KUNCI="erapor-sd-sat-set-asn-v1", KUNCI_BRIDGE="satset-bridge-wali-v1";
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function siswaBaru(nama,nis,nisn,kelas){return{id:uid(),nama:nama,nis:nis||"",nisn:nisn||"",kelas:kelas||"",sakit:0,izin:0,alfa:0,catatan:"",ekskul:""};}
 function dataAwal(){return{
-  pengaturan:{sekolah:"SD Sat Set ASN",tahun:"2026/2027",semester:"Ganjil",kelas:"4",kktp:70,bobotTP:50,bobotSAS:50,wali:"",kepsek:"",tempat:"",tanggal:"",logo:"",tampilPeringkat:true},
+  pengaturan:{sekolah:"Sat Set ASN",tahun:"2026/2027",semester:"Ganjil",kelas:"4",kktp:70,bobotTP:50,bobotSAS:50,wali:"",kepsek:"",tempat:"",tanggal:"",logo:"",tampilPeringkat:true},
   siswa:[Object.assign(siswaBaru("Siswa Contoh 1","001","0131234567","4"),{ekskul:"Pramuka | Sangat Baik | Aktif dan disiplin"}),
          siswaBaru("Siswa Contoh 2","002","0131234568","4")],
   mapel:[{id:uid(),nama:"Matematika",tp:["Memahami bilangan cacah sampai 10.000","Melakukan operasi hitung campuran","Mengenal pecahan sederhana"]},
@@ -263,7 +263,7 @@ function renderStats(){
     +'<div class="stat"><b>'+db.mapel.length+'</b><span>Mapel</span></div>'
     +'<div class="stat"><b>'+persen+'%</b><span>Nilai Terisi</span></div>'
     +'<div class="stat"><b>'+esc(db.pengaturan.kktp)+'</b><span>KKTP</span></div>';
-  document.getElementById("judulSekolah").textContent=db.pengaturan.sekolah||"SD Sat Set ASN";
+  document.getElementById("judulSekolah").textContent=db.pengaturan.sekolah||"Sat Set ASN";
 }
 
 /* ---------- pengaturan ---------- */
@@ -320,7 +320,7 @@ function hapusSiswa(id){
 function ubahSiswa(id,kolom,v){var s=db.siswa.find(function(x){return x.id===id;});if(!s)return;s[kolom]=v;simpan();}
 function unduhTemplatSiswa(){
   var csv="\ufeffNama,NIS,NISN,Kelas\nSiswa Contoh 1,001,0131234567,4\nSiswa Contoh 2,002,0131234568,4\n";
-  unduh("templat-siswa-sd-sat-set-asn.csv",csv,"text/csv;charset=utf-8");
+  unduh("templat-siswa-sat-set-asn.csv",csv,"text/csv;charset=utf-8");
   toast("Templat CSV siswa diunduh. Isi lalu impor kembali di sini.");
 }
 function imporCsvSiswa(teks){
@@ -551,7 +551,7 @@ function unduhLeger(){
     csv+=(tampil?r.peringkat+",":"")+csvSel(r.siswa.nama)+","+csvSel(r.siswa.nis)+","+csvSel(r.siswa.nisn)+","
       +r.per.map(function(v){return v===null?"":v;}).join(",")+","+(r.jumlah===null?"":r.jumlah)+","+(r.rata===null?"":r.rata)+"\n";
   });
-  unduh("leger-sd-sat-set-asn.csv",csv,"text/csv;charset=utf-8");
+  unduh("leger-sat-set-asn.csv",csv,"text/csv;charset=utf-8");
   toast("Leger CSV diunduh (UTF-8 BOM, rapi di Excel).");
 }
 
@@ -606,7 +606,7 @@ function cetakMassal(){
 }
 
 /* ---------- cadangan, demo, reset ---------- */
-function eksporJson(){unduh("cadangan-erapor-sd-sat-set-asn.json",JSON.stringify(db,null,2),"application/json");toast("Cadangan JSON diunduh.");}
+function eksporJson(){unduh("cadangan-erapor-sat-set-asn.json",JSON.stringify(db,null,2),"application/json");toast("Cadangan JSON diunduh.");}
 function imporJson(teks){
   try{
     var baru=JSON.parse(teks);
